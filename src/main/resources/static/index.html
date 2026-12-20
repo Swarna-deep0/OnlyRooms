@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f5f6f4">
+    <meta name="description"
+          content="Discover available hotels and apartments around your location with OnlyRooms.">
+
+    <title>OnlyRooms | Discover Stays</title>
+
+    <!-- MapLibre GL JS -->
+    <link
+            href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+            rel="stylesheet"
+    >
+
+    <!-- Application styles -->
+    <link rel="stylesheet" href="/css/map.css">
+    <link rel="stylesheet" href="/css/forgot-password.css">
+    <link rel="stylesheet" href="/css/customer-shell.css">
+    <link rel="stylesheet" href="/css/customer-account.css?v=customer-phone-1">
+</head>
+
+<body class="or-customer-shell">
+
+<div class="app-container">
+
+    <!-- Top Navigation -->
+    <header class="topbar customer-header-with-search">
+
+        <a href="/" class="brand" aria-label="OnlyRooms home">
+            <span class="brand-mark">O</span>
+            <span class="brand-name">OnlyRooms</span>
+        </a>
+
+        <div class="customer-search" role="search" aria-label="Search locations">
+            <div class="location-search">
+                <label for="locationSearch">Search location</label>
+                <div class="search-input-wrapper">
+                    <input type="search" id="locationSearch" placeholder="Enter a city or area"
+                           autocomplete="off" maxlength="160">
+                    <button type="button" id="searchLocationBtn" aria-label="Search location" title="Search">
+            <span class="customer-action-label">Search</span>
+
+            <svg class="customer-action-icon"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true"
+                 focusable="false">
+                
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="m16 16 5 5"/>
+    
+            </svg>
+        </button>
+                </div>
+            </div>
+            <button type="button" id="locateMeBtn" class="locate-button"
+                    aria-label="Find current location" title="Find current location">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor"
+                     stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="7"></circle>
+                    <circle cx="12" cy="12" r="2.5"></circle>
+                    <path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="topbar-actions">
+            <button
+                    type="button"
+                    id="becomeHostBtn"
+                    class="host-button"
+             aria-label="Become a Host" title="Become a Host">
+            <span class="customer-action-label">Become a Host</span>
+
+            <svg class="customer-action-icon"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true"
+                 focusable="false">
+                
+        <path d="m3 11 9-8 9 8"/>
+        <path d="M5 10v11h14V10"/>
+        <path d="M12 12v6M9 15h6"/>
+    
+            </svg>
+        </button>
+
+            <button
+                    type="button"
+                    id="accountBtn"
+                    class="account-button"
+                    aria-label="Account"
+             title="Account">
+            <span class="customer-action-label">Account</span>
+
+            <svg class="customer-action-icon"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true"
+                 focusable="false">
+                
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/>
+    
+            </svg>
+        </button>
+
+        </div>
+
+    </header>
+
+    <!-- Main Application -->
+    <main class="main-content">
+
+        <!-- Map Area -->
+        <section class="map-section" aria-label="Stay discovery map">
+
+            <div id="map" role="application"
+                 aria-label="Interactive stay discovery map"></div>
+
+            <!-- Radius glider: now a direct child of map-section -->
+            <div class="radius-control">
+
+                <div class="radius-heading">
+                    <label for="radiusSlider">Search radius</label>
+                    <span id="radiusValue">5 km</span>
+                </div>
+
+                <input
+                        type="range"
+                        id="radiusSlider"
+                        min="1"
+                        max="25"
+                        value="5"
+                        step="1"
+                        aria-label="Search radius"
+                >
+
+                <div class="radius-limits">
+                    <span>1 km</span>
+                    <span>25 km</span>
+                </div>
+
+                <!-- Curved mobile radius dial -->
+                <div
+                        id="radiusArcControl"
+                        class="radius-arc-control"
+                        role="slider"
+                        tabindex="0"
+                        aria-label="Search radius"
+                        aria-valuemin="1"
+                        aria-valuemax="50"
+                        aria-valuenow="5"
+                >
+                    <svg
+                            class="radius-arc-svg"
+                            viewBox="0 0 48 180"
+                            aria-hidden="true"
+                    >
+                        <!-- Main curved track -->
+                        <path
+                                class="radius-arc-track"
+                                d="M 34 168 Q 14 90 34 12"
+                        />
+
+                        <!-- Active progress along the track -->
+                        <path
+                                id="radiusArcProgress"
+                                class="radius-arc-progress"
+                                d="M 34 168 Q 14 90 34 12"
+                        />
+
+                        <!-- Dynamically generated radial tick marks -->
+                        <g
+                                id="radiusArcTicks"
+                                class="radius-arc-ticks"
+                        ></g>
+
+                        <!-- Moving radius indicator -->
+                        <circle
+                                id="radiusArcThumb"
+                                class="radius-arc-thumb"
+                                cx="34"
+                                cy="168"
+                                r="4"
+                        />
+                    </svg>
+
+                    <span id="radiusArcValue" class="radius-arc-value">5 km</span>
+                </div>
+            </div>
+
+            <!-- Map Status -->
+            <div
+                    id="mapStatus"
+                    class="map-status"
+                    role="status"
+                    aria-live="polite"
+            >
+                Preparing stay discovery...
+            </div>
+
+        </section>
+
+        <!-- Stay Discovery Panel -->
+        <aside class="discovery-panel"
+               aria-label="Available stays">
+
+            <div class="panel-header">
+
+                <div class="panel-heading-content">
+
+                    <p class="eyebrow">DISCOVER STAYS</p>
+
+                    <!-- Category heading: updated by map.js -->
+                    <div class="discovery-heading-row">
+                        <span
+                                id="discoveryHeading"
+                                class="discovery-category-heading"
+                        >
+                            Hotels around you
+                        </span>
+                    </div>
+
+                    <!-- Results summary: updated by map.js -->
+                    <p id="resultsSummary">
+                        Finding available stays...
+                    </p>
+
+                </div>
+
+                <!-- Category exchange button -->
+                <button
+                        type="button"
+                        id="refreshBtn"
+                        class="refresh-button"
+                        aria-label="Switch to apartments"
+                        title="Switch property category"
+                >
+                    <svg
+                            viewBox="0 0 24 24"
+                            width="19"
+                            height="19"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                    >
+                        <path d="M20 7v5h-5"></path>
+                        <path d="M4 17v-5h5"></path>
+                        <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"></path>
+                        <path d="M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+                    </svg>
+                </button>
+
+            </div>
+
+            <!-- Stay Type Filter -->
+            <div class="stay-type-filter">
+                <label for="hourlyStayToggle">
+                    <span>Hourly Stay</span>
+                    <input
+                            type="checkbox"
+                            id="hourlyStayToggle"
+                            aria-label="Show stays accepting hourly bookings"
+                    >
+                </label>
+            </div>
+
+            <!-- Stay Results -->
+            <div
+                    id="hotelResults"
+                    class="hotel-results"
+                    aria-live="polite"
+            >
+                <div class="loading-state">
+                    <p>Loading available stays...</p>
+                </div>
+            </div>
+
+        </aside>
+
+    </main>
+
+    <!-- Compact Property Preview -->
+    <section
+            id="hotelDetails"
+            class="hotel-preview"
+            aria-label="Property preview"
+            hidden
+    >
+        <button
+                type="button"
+                id="closeDetailsBtn"
+                class="close-details-button"
+                aria-label="Close property preview"
+        >
+            ×
+        </button>
+
+        <div class="preview-gallery">
+            <img
+                    id="previewImage"
+                    src=""
+                    alt="Property photograph"
+                    hidden
+            >
+
+            <div id="previewImagePlaceholder" class="preview-image-placeholder">
+                No photographs available
+            </div>
+
+            <button
+                    type="button"
+                    id="previewPreviousBtn"
+                    class="preview-gallery-button preview-previous"
+                    aria-label="Previous photograph"
+                    hidden
+            >
+                ‹
+            </button>
+
+            <button
+                    type="button"
+                    id="previewNextBtn"
+                    class="preview-gallery-button preview-next"
+                    aria-label="Next photograph"
+                    hidden
+            >
+                ›
+            </button>
+
+            <span id="previewPhotoCounter" class="preview-photo-counter"></span>
+        </div>
+
+        <div class="preview-content">
+            <p id="previewAvailability" class="preview-availability">
+                Available
+            </p>
+
+            <h2 id="previewHotelName">Property name</h2>
+
+            <p id="previewHotelType" class="preview-hotel-type"></p>
+
+            <p id="previewHotelAddress" class="preview-hotel-address"></p>
+
+            <div class="preview-meta">
+                <span id="previewHotelPrice"></span>
+                <span id="previewHotelDistance"></span>
+            </div>
+
+            <button
+                    type="button"
+                    id="viewHotelDetailsBtn"
+                    class="preview-details-button"
+            >
+                View property details
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<!-- MapLibre JavaScript -->
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+<!-- Application JavaScript -->
+<script src="/js/onlyrooms-discovery-refresh.js" defer></script>
+    <script src="/js/customer-core.js?v=customer-phone-1" defer></script>
+    <script src="/js/customer-account.js?v=customer-phone-1" defer></script>
+    <script src="/js/customer-shell.js" defer></script>
+    <script src="/js/customer-location.js" defer></script>
+    <script src="/js/map.js" defer></script>
+
+</body>
+</html>

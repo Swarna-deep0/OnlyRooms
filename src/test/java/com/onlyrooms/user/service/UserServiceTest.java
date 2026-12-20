@@ -204,4 +204,25 @@ class UserServiceTest {
                         && user.getPhone().equals("9876543210")
         ));
     }
+
+    @Test
+    void landlordRegistrationStoresOnlyEncodedPasswordAndRequiresBothContacts() {
+        request.setRole(UserRole.LANDLORD);
+        when(passwordEncoder.encode("Password123")).thenReturn("encoded-test-password");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User value = invocation.getArgument(0);
+            value.setId("new-landlord");
+            return value;
+        });
+
+        UserResponse result = userService.registerUser(request);
+
+        verify(userRepository).save(argThat(value ->
+                value.getRole() == UserRole.LANDLORD &&
+                "encoded-test-password".equals(value.getPassword()) &&
+                !value.isEmailVerified() && !value.isPhoneVerified()));
+        assertEquals(UserRole.LANDLORD, result.getRole());
+        assertFalse(result.isEmailVerified());
+        assertFalse(result.isPhoneVerified());
+    }
 }

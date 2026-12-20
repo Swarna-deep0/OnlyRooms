@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f5">
+    <meta name="description" content="OnlyRooms administrator dashboard">
+    <title>OnlyRooms | Admin</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="/js/onlyrooms-discovery-refresh.js" defer></script>
+    <script src="/js/admin-owner-monitor.js" defer></script>
+    <script src="/js/customer-request-inbox.js" defer></script>
+    <script src="/js/admin-host-applications.js" defer></script>
+    <script src="/js/admin.js" defer></script>
+    <link rel="stylesheet" href="/css/forgot-password.css">
+    <link rel="stylesheet" href="/css/admin-owner-monitor.css">
+    <link rel="stylesheet" href="/css/customer-request-inbox.css">
+    <link rel="stylesheet" href="/css/admin-host-applications.css">
+</head>
+<body>
+<div class="admin-shell">
+    <header class="topbar">
+        <a class="brand" href="/">
+            <span class="brand-mark">O</span>
+            <span>OnlyRooms</span>
+            <span class="admin-tag">ADMIN</span>
+        </a>
+        <div class="topbar-actions">
+            <span id="adminIdentity" hidden></span>
+            <button id="logoutBtn" class="btn btn-outline" hidden>Sign out</button>
+        </div>
+    </header>
+
+    <main class="main">
+        <section id="loginView" class="login-wrap">
+            <div class="login-card">
+                <div class="brand-mark login-mark">O</div>
+                <p class="eyebrow">ADMINISTRATION</p>
+                <h1>Admin sign in</h1>
+                <p class="muted">Sign in with your administrator account.</p>
+
+                <form id="loginForm">
+                    <label for="email">Email address</label>
+                    <input id="email" type="email" autocomplete="username" required>
+
+                    <label for="password">Password</label>
+                    <input id="password" type="password"
+                           autocomplete="current-password" required>
+
+                    <button id="loginBtn" class="btn btn-primary full" type="submit">
+                        Sign in
+                    </button>
+                </form>
+<p class="or-recovery-login-link"><a class="or-recovery-link" href="/forgot-password.html?from=admin">Forgot password?</a></p>
+                <p id="loginMessage" class="feedback" role="alert"></p>
+                <a href="/" class="back-link">Back to OnlyRooms</a>
+            </div>
+        </section>
+
+        <section id="dashboardView" hidden>
+            <div class="welcome-row">
+                <div>
+                    <p class="eyebrow">ADMINISTRATION</p>
+                    <h1>Admin dashboard</h1>
+                    <p class="muted"></p>
+                </div>
+            </div>
+
+            <div id="dashboardMessage" class="notice" role="status"
+                 aria-live="polite" hidden></div>
+
+            <section class="summary-grid" role="tablist" aria-label="Admin dashboard sections">
+                <button id="pendingTab" class="summary-card summary-tab active" type="button"
+                        role="tab" aria-selected="true" aria-controls="pendingPanel" data-tab="pending">
+                    <span class="summary-label">Pending reviews</span>
+                    <strong id="pendingCount">—</strong>
+                </button>
+                <button id="hostedTab" class="summary-card summary-tab" type="button"
+                        role="tab" aria-selected="false" aria-controls="hostedPanel" data-tab="hosted" tabindex="-1">
+                    <span class="summary-label">Hosted listings</span>
+                    <strong id="hostedCount">—</strong>
+                </button>
+                <button id="locationTab" class="summary-card summary-tab" type="button"
+                        role="tab" aria-selected="false" aria-controls="locationPanel" data-tab="location" tabindex="-1">
+                    <span class="summary-label">Location requests</span>
+                    <strong id="locationCount">—</strong>
+                </button>
+            </section>
+
+            <section id="pendingPanel" class="tab-panel" role="tabpanel" aria-labelledby="pendingTab">
+                <div class="dashboard-layout">
+                    <div class="primary-column">
+                        <section id="verificationSection" class="panel">
+                            <div class="section-heading">
+                                <div>
+                                    <p class="eyebrow">REVIEW QUEUE</p>
+                                    <h2>Property verification</h2>
+                                </div>
+                                <span class="count-pill" id="queueLabel">0 pending</span>
+                            </div>
+                            <div id="pendingLoading" class="loading-state">Loading requests…</div>
+                            <div id="pendingEmpty" class="empty-state" hidden>
+                                <strong>No pending properties</strong>
+                                <p></p>
+                            </div>
+                            <div id="pendingList" class="record-list"></div>
+                        </section>
+                    </div>
+                    <aside class="queue-sidebar">
+                        <div class="sidebar-card">
+                            <div class="section-heading">
+                                <div>
+                                    <p class="eyebrow">ACTION REQUIRED</p>
+                                    <h2>Pending reviews</h2>
+                                </div>
+                                <span id="sidebarPendingCount" class="notification-count">0</span>
+                            </div>
+                            <button id="openQueueBtn" class="btn btn-primary full" type="button">
+                                View pending properties
+                            </button>
+                        </div>
+                    </aside>
+                </div>
+                <details class="audit-details">
+                    <summary>Audit history</summary>
+                    <section id="auditSection" class="panel audit-panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="eyebrow">ADMIN ACTIVITY</p>
+                                <h2>Audit history</h2>
+                                <p class="muted">Recorded administrator actions.</p>
+                            </div>
+                        </div>
+                        <div id="auditLoading" class="loading-state">Loading audit history…</div>
+                        <div id="auditEmpty" class="empty-state" hidden>
+                            <strong>No audit entries</strong>
+                            <p>Recorded actions will appear here.</p>
+                        </div>
+                        <div id="auditList" class="audit-list"></div>
+                        <div class="pagination">
+                            <button id="auditPrevious" class="btn btn-outline" type="button">Previous</button>
+                            <span id="auditPage">Page 1</span>
+                            <button id="auditNext" class="btn btn-outline" type="button">Next</button>
+                        </div>
+                    </section>
+                </details>
+            </section>
+
+            <section id="hostedPanel" class="tab-panel" role="tabpanel" aria-labelledby="hostedTab" hidden>
+                <section id="hostedSection" class="panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">LISTING MANAGEMENT</p>
+                            <h2>Hosted listings</h2>
+                        </div>
+                    </div>
+                    <div id="hostedLoading" class="loading-state">Loading listings…</div>
+                    <div id="hostedEmpty" class="empty-state" hidden>
+                        <strong>No hosted listings</strong>
+                        <p>Verified listings will appear here.</p>
+                    </div>
+                    <div id="hostedList" class="record-list"></div>
+                </section>
+            </section>
+
+            <section id="locationPanel" class="tab-panel" role="tabpanel" aria-labelledby="locationTab" hidden>
+                <section id="locationSection" class="panel">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">LOCATION REVIEW</p>
+                            <h2>Location requests</h2>
+                        </div>
+                    </div>
+                    <div id="locationLoading" class="loading-state">Loading requests…</div>
+                    <div id="locationEmpty" class="empty-state" hidden>
+                        <strong>No pending location changes</strong>
+                        <p>New requests will appear here.</p>
+                    </div>
+                    <div id="locationList" class="record-list"></div>
+                </section>
+            </section>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>OnlyRooms</span>
+        <span>Administrator workspace</span>
+    </footer>
+</div>
+
+<dialog id="previewDialog" class="dialog">
+    <div class="dialog-head">
+        <div>
+            <p class="eyebrow">PROPERTY DETAILS</p>
+            <h2 id="previewTitle">Property preview</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close="previewDialog"
+                aria-label="Close">×</button>
+    </div>
+    <div id="previewContent"></div>
+    <div id="previewActions" class="dialog-actions"></div>
+</dialog>
+
+<dialog id="actionDialog" class="dialog">
+    <form id="actionForm">
+        <div class="dialog-head">
+            <div>
+                <p class="eyebrow">CONFIRM ACTION</p>
+                <h2 id="actionTitle">Confirm action</h2>
+            </div>
+            <button class="icon-btn" type="button" data-close="actionDialog"
+                    aria-label="Close">×</button>
+        </div>
+        <p id="actionDescription" class="muted"></p>
+        <label id="actionReasonLabel" for="actionReason">Reason</label>
+        <textarea id="actionReason" rows="4" minlength="5" maxlength="500"
+                  placeholder="Enter a reason (5–500 characters)"></textarea>
+        <p id="actionMessage" class="feedback" role="alert"></p>
+        <div class="dialog-actions">
+            <button class="btn btn-outline" type="button" data-close="actionDialog">
+                Cancel
+            </button>
+            <button id="actionSubmit" class="btn btn-primary" type="submit">
+                Confirm
+            </button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>

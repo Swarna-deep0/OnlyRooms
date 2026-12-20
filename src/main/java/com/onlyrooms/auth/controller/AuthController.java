@@ -3,6 +3,8 @@ package com.onlyrooms.auth.controller;
 import com.onlyrooms.auth.dto.ForgotPasswordRequest;
 import com.onlyrooms.auth.dto.LoginRequest;
 import com.onlyrooms.auth.dto.LoginResponse;
+import com.onlyrooms.auth.dto.HostEmailLoginResponse;
+import org.springframework.http.CacheControl;
 import com.onlyrooms.auth.dto.ResetPasswordRequest;
 import com.onlyrooms.auth.service.AuthService;
 import com.onlyrooms.auth.service.OtpService;
@@ -36,6 +38,13 @@ public class AuthController {
         LoginResponse response = authService.login(request);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/host/email/login")
+    public ResponseEntity<HostEmailLoginResponse> loginHost(
+            @Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(authService.loginHost(request));
     }
 
     @PostMapping("/forgot-password/request-otp")

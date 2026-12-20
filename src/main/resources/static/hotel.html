@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description"
+          content="View hotel information, room details, amenities and location on OnlyRooms.">
+
+    <title>Hotel Details | OnlyRooms</title>
+
+    <!-- MapLibre CSS -->
+    <link
+            href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css"
+            rel="stylesheet"
+    >
+
+    <!-- Hotel details stylesheet -->
+    <link rel="stylesheet" href="/css/hotel.css">
+    <link rel="stylesheet" href="/css/forgot-password.css">
+    <link rel="stylesheet" href="/css/customer-shell.css">
+    <link rel="stylesheet" href="/css/customer-account.css?v=customer-phone-1">
+</head>
+
+<body class="or-customer-shell">
+
+<div class="hotel-page">
+
+    <!-- ==============================
+         TOP NAVIGATION
+    =============================== -->
+
+    <header class="hotel-topbar">
+
+        <a href="/" class="brand" aria-label="OnlyRooms home">
+            <span class="brand-mark">O</span>
+            <span class="brand-name">OnlyRooms</span>
+        </a>
+
+        <div class="topbar-actions">
+
+            <a href="/" class="back-to-map" aria-label="Back to map" title="Back to map"><span aria-hidden="true">←</span><span class="customer-action-label">Back to map</span></a>
+
+            <button
+                    type="button"
+                    id="accountBtn"
+                    class="account-button"
+             aria-label="Account" title="Account">
+            <span class="customer-action-label">Account</span>
+
+            <svg class="customer-action-icon"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true"
+                 focusable="false">
+                
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/>
+    
+            </svg>
+        </button>
+
+
+        </div>
+
+    </header>
+
+
+    <!-- ==============================
+         MAIN CONTENT
+    =============================== -->
+
+    <main class="hotel-main">
+
+        <!-- Loading state -->
+
+        <section id="hotelLoading" class="page-state">
+            <div class="loading-spinner"></div>
+            <p>Loading hotel details...</p>
+        </section>
+
+
+        <!-- Error state -->
+
+        <section id="hotelError" class="page-state error-state" hidden>
+
+            <h2>Unable to load hotel</h2>
+
+            <p id="hotelErrorMessage">
+                The hotel information could not be loaded.
+            </p>
+
+            <a href="/" class="primary-button">
+                Return to hotel map
+            </a>
+
+        </section>
+
+
+        <!-- Hotel content -->
+
+        <div id="hotelContent" hidden>
+
+            <!-- HOTEL HEADER -->
+
+            <section class="hotel-heading">
+
+                <div class="hotel-heading-main">
+
+                    <div class="hotel-status-row">
+
+                        <span
+                                id="hotelAvailability"
+                                class="availability-badge"
+                        >
+                            Available
+                        </span>
+
+                        <span
+                                id="hotelType"
+                                class="hotel-type-label"
+                        >
+                            Hotel
+                        </span>
+
+                    </div>
+
+                    <h1 id="hotelName">Hotel name</h1>
+
+                    <p id="hotelAddress" class="hotel-address">
+                        Hotel address
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- HOTEL PHOTO GALLERY -->
+
+            <section
+                    class="hotel-gallery-section"
+                    aria-label="Hotel photographs"
+            >
+
+                <div class="hotel-gallery" id="hotelGallery">
+
+                    <div
+                            id="hotelGalleryPlaceholder"
+                            class="gallery-placeholder"
+                    >
+                        <span class="placeholder-icon">⌂</span>
+                        <p>No hotel photographs available</p>
+                    </div>
+
+                    <img
+                            id="hotelMainImage"
+                            class="hotel-main-image"
+                            src=""
+                            alt="Hotel photograph"
+                            hidden
+                    >
+
+                    <button
+                            type="button"
+                            id="galleryPreviousBtn"
+                            class="gallery-control gallery-previous"
+                            aria-label="Previous photograph"
+                            hidden
+                    >
+                        ‹
+                    </button>
+
+                    <button
+                            type="button"
+                            id="galleryNextBtn"
+                            class="gallery-control gallery-next"
+                            aria-label="Next photograph"
+                            hidden
+                    >
+                        ›
+                    </button>
+
+                    <span
+                            id="galleryCounter"
+                            class="gallery-counter"
+                            hidden
+                    ></span>
+
+                </div>
+
+                <div
+                        id="hotelThumbnailList"
+                        class="hotel-thumbnail-list"
+                        aria-label="Select hotel photograph"
+                ></div>
+
+            </section>
+
+
+            <!-- HOTEL BODY -->
+
+            <div class="hotel-layout">
+
+                <!-- LEFT CONTENT -->
+
+                <div class="hotel-information">
+
+
+                    <!-- ABOUT HOTEL -->
+
+                    <section class="information-section">
+
+                        <h2>About this property</h2>
+
+                        <p
+                                id="hotelDescription"
+                                class="hotel-description"
+                        >
+                            Hotel description will appear here.
+                        </p>
+
+                    </section>
+
+
+                    <!-- ROOM DETAILS -->
+
+                    <section class="information-section">
+
+                        <h2>Room details</h2>
+
+                        <div class="room-information">
+
+                            <h3>Room information</h3>
+
+                            <p id="roomDescription">
+                                Room details will appear here.
+                            </p>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- AMENITIES -->
+
+                    <section class="information-section">
+
+                        <h2>Amenities and facilities</h2>
+
+                        <div
+                                id="hotelAmenities"
+                                class="amenities-grid"
+                        >
+
+                            <p class="empty-message">
+                                Loading amenities...
+                            </p>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- LOCATION -->
+
+                    <section class="information-section">
+
+                        <h2>Location</h2>
+
+                        <p
+                                id="hotelFullAddress"
+                                class="location-address"
+                        >
+                            Hotel address
+                        </p>
+
+                        <div
+                                id="hotelLocationMap"
+                                class="hotel-location-map"
+                                aria-label="Hotel location map"
+                        ></div>
+
+                        <div class="location-footer">
+
+                            <span id="hotelDistance">
+                                Distance unavailable
+                            </span>
+
+                            <a
+                                    id="openDirectionsBtn"
+                                    href="#"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="directions-link"
+                            >
+                                Get directions
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- RIGHT BOOKING PANEL -->
+
+                <aside class="booking-panel">
+
+                    <div class="booking-card">
+
+                        <p class="booking-label">
+                            Listed price
+                        </p>
+
+                        <div class="booking-price">
+
+                            <span id="hotelPrice">
+                                Price not provided
+                            </span>
+
+                        </div>
+
+                        <p class="booking-price-note">
+                            Price information is provided by the hotel partner.
+                        </p>
+
+                        <div class="booking-divider"></div>
+
+                        <div class="booking-summary">
+
+                            <div class="booking-summary-row">
+                                <span>Property type</span>
+                                <strong id="bookingPropertyType">Hotel</strong>
+                            </div>
+
+                            <div class="booking-summary-row">
+                                <span>Availability</span>
+                                <strong id="bookingAvailability">Available</strong>
+                            </div>
+
+                            <div class="booking-summary-row">
+                                <span>Distance</span>
+                                <strong id="bookingDistance">--</strong>
+                            </div>
+
+                        </div>
+
+                        <button
+                                type="button"
+                                id="requestBookingBtn"
+                                class="request-booking-button"
+                                disabled
+                        >
+                            Request Booking
+                        </button>
+
+                        <p class="booking-note">
+                            Booking requests are subject to hotel partner confirmation.
+                        </p>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- ==============================
+         FOOTER
+    =============================== -->
+
+    <footer class="hotel-footer">
+
+        <a href="/" class="footer-brand">
+            OnlyRooms
+        </a>
+
+        <p>
+            Discover available hotels around your location.
+        </p>
+
+    </footer>
+
+</div>
+
+
+<!-- MapLibre JavaScript -->
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+<!-- Hotel details JavaScript -->
+
+<script src="/js/onlyrooms-discovery-refresh.js" defer></script>
+    <script src="/js/customer-core.js?v=customer-phone-1" defer></script>
+    <script src="/js/customer-account.js?v=customer-phone-1" defer></script>
+    <script src="/js/customer-shell.js" defer></script>
+    <script src="/js/hotel.js" defer></script>
+
+</body>
+</html>

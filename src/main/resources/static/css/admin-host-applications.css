@@ -1,0 +1,25 @@
+.or-host-review { margin-block: 1.5rem; padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid #dce5df; border-radius: 1rem; background: #fff; min-width: 0; color: #202a24; }
+.or-host-review, .or-host-review * { box-sizing: border-box; }
+.or-host-review summary { font-size: 1.2rem; font-weight: 750; cursor: pointer; min-height: 44px; }
+.or-host-caption, .or-host-status { color: #56665c; margin: .5rem 0 1rem; }
+.or-host-status.is-error { color: #a32424; }
+.or-host-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.or-host-card { padding: 1rem; border: 1px solid #dce5df; border-radius: .8rem; min-width: 0; overflow-wrap: anywhere; }
+.or-host-card h3 { margin: 0 0 .8rem; }
+.or-host-fields { display: grid; grid-template-columns: minmax(5.5rem, .3fr) minmax(0, 1fr); gap: .5rem 1rem; font-size: .95rem; }
+.or-host-fields dt { color: #56665c; }
+.or-host-fields dd { margin: 0; overflow-wrap: anywhere; }
+.or-host-actions, .or-host-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-top: 1rem; }
+.or-host-button { appearance: none; border: 1px solid #237e4c; border-radius: .6rem; background: #237e4c; color: #fff; padding: .65rem 1rem; font: inherit; font-weight: 650; min-height: 44px; max-width: 100%; cursor: pointer; white-space: normal; }
+.or-host-button.is-secondary { color: #216b42; background: #fff; border-color: #b8d2c1; }
+.or-host-button:disabled { opacity: .6; cursor: not-allowed; }
+.or-host-review :is(button, textarea, summary):focus-visible { outline: 3px solid #237e4c; outline-offset: 3px; }
+.or-host-rejection { display: grid; gap: .75rem; margin-top: 1rem; }
+.or-host-rejection label { display: grid; gap: .4rem; }
+.or-host-rejection textarea { width: 100%; min-width: 0; padding: .7rem; border: 1px solid #b6c7bb; border-radius: .5rem; font: inherit; resize: vertical; }
+@media (max-width: 480px) {
+    .or-host-fields { grid-template-columns: 1fr; gap: .2rem; }
+    .or-host-fields dd { margin-bottom: .6rem; }
+    .or-host-actions > button { flex: 1 1 8rem; }
+    .or-host-navigation { justify-content: center; }
+}

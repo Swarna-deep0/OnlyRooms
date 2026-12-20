@@ -2,6 +2,10 @@ package com.onlyrooms.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -23,6 +27,12 @@ public class JwtConfig {
     @Value("${georent.jwt.secret}")
     private String jwtSecret;
 
+    @Value("${onlyrooms.host-auth.enabled:false}")
+    private boolean hostAuthEnabled;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.onlyrooms.auth.customer.CustomerPhoneDemo customerPhoneDemo;
+
     @Bean
     public SecretKey jwtSecretKey() {
         byte[] decodedKey = Base64.getDecoder().decode(jwtSecret);
@@ -41,7 +51,7 @@ public class JwtConfig {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
+    public JwtDecoder jwtDecoder(SecretKey jwtSecretKey, Environment environment) {
 
         NimbusJwtDecoder decoder = NimbusJwtDecoder
                 .withSecretKey(jwtSecretKey)
@@ -50,7 +60,15 @@ public class JwtConfig {
 
         OAuth2TokenValidator<Jwt> validator =
                 new DelegatingOAuth2TokenValidator<>(
-                        JwtValidators.createDefaultWithIssuer("georent")
+                        JwtValidators.createDefaultWithIssuer("georent"),
+                        jwt -> jwt.getClaims().containsKey("hostAuthMode") &&
+                                (!hostAuthEnabled || environment.acceptsProfiles(Profiles.of("prod", "production")))
+                                ? OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Demo host sessions are disabled.", null))
+                                : OAuth2TokenValidatorResult.success(),
+                        jwt -> !jwt.getClaims().containsKey("customerDemoSession") ||
+                                (customerPhoneDemo != null && customerPhoneDemo.valid(jwt))
+                                ? OAuth2TokenValidatorResult.success()
+                                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Customer session unavailable.", null))
                 );
 
         decoder.setJwtValidator(validator);

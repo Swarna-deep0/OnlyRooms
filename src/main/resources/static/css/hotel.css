@@ -1,0 +1,926 @@
+
+/* ==========================================
+   ONLYROOMS - HOTEL DETAILS PAGE
+   ========================================== */
+
+:root {
+    --primary: #23834D;
+    --primary-hover: #196B3D;
+    --primary-light: #EAF5EE;
+
+    --text-primary: #202923;
+    --text-secondary: #66716A;
+    --text-muted: #89928C;
+
+    --background: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-soft: #F7F9F7;
+
+    --border: #E5EAE6;
+    --border-dark: #D8E0DA;
+
+    --available: #23834D;
+    --available-bg: #EAF5EE;
+
+    --shadow:
+            0 4px 18px rgba(22, 45, 30, 0.07);
+
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 18px;
+}
+
+/* ==========================================
+   RESET
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family:
+            -apple-system,
+            BlinkMacSystemFont,
+            "Segoe UI",
+            Roboto,
+            Arial,
+            sans-serif;
+    line-height: 1.5;
+}
+
+button,
+a {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(35, 131, 77, 0.35);
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   PAGE CONTAINER
+   ========================================== */
+
+.hotel-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.hotel-main {
+    width: min(1180px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 30px 0 60px;
+    flex: 1;
+}
+
+/* ==========================================
+   TOP NAVIGATION
+   ========================================== */
+
+.hotel-topbar {
+    min-height: 70px;
+    padding: 0 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 5;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 750;
+    color: var(--text-primary);
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.back-to-map {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 150ms ease;
+}
+
+.back-to-map:hover {
+    color: var(--primary);
+}
+
+.back-to-map span {
+    font-size: 19px;
+}
+
+.account-button {
+    min-height: 38px;
+    padding: 0 17px;
+    border: 1px solid #D5E5D9;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #FFFFFF, #F0F7F2);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: 0 2px 4px rgba(20, 80, 40, 0.07);
+}
+
+.account-button:hover {
+    background: var(--primary-light);
+}
+
+/* ==========================================
+   LOADING AND ERROR STATES
+   ========================================== */
+
+.page-state {
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+    color: var(--text-secondary);
+}
+
+.page-state p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.loading-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid #E5EEE7;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: loading-spin 800ms linear infinite;
+}
+
+@keyframes loading-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-state h2 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.error-state p {
+    max-width: 420px;
+}
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.primary-button:hover {
+    background: var(--primary-hover);
+}
+
+/* ==========================================
+   HOTEL HEADING
+   ========================================== */
+
+.hotel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 23px;
+}
+
+.hotel-heading-main {
+    min-width: 0;
+}
+
+.hotel-status-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.availability-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--available-bg);
+    color: var(--available);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.hotel-type-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.hotel-heading h1 {
+    margin: 0;
+    font-size: clamp(25px, 3.5vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.9px;
+    overflow-wrap: anywhere;
+}
+
+.hotel-address {
+    margin: 10px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   HOTEL GALLERY
+   ========================================== */
+
+.hotel-gallery-section {
+    margin-bottom: 34px;
+}
+
+.hotel-gallery {
+    height: 390px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-large);
+    background: #F0F3F0;
+}
+
+.hotel-main-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.gallery-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background:
+            linear-gradient(135deg, #F3F6F3, #E9EFEB);
+    color: var(--text-muted);
+}
+
+.placeholder-icon {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: var(--primary);
+    font-size: 34px;
+}
+
+.gallery-placeholder p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.gallery-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--text-primary);
+    font-size: 27px;
+    line-height: 1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.13);
+    transition: background 150ms ease;
+}
+
+.gallery-control:hover {
+    background: #FFFFFF;
+}
+
+.gallery-previous {
+    left: 15px;
+}
+
+.gallery-next {
+    right: 15px;
+}
+
+.gallery-counter {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.hotel-thumbnail-list {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+}
+
+.hotel-thumbnail {
+    width: 88px;
+    height: 65px;
+    flex: 0 0 auto;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: #F0F3F0;
+}
+
+.hotel-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hotel-thumbnail.active {
+    border-color: var(--primary);
+}
+
+/* ==========================================
+   MAIN TWO-COLUMN LAYOUT
+   ========================================== */
+
+.hotel-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    align-items: start;
+    gap: 34px;
+}
+
+.hotel-information {
+    min-width: 0;
+}
+
+.information-section {
+    padding: 0 0 28px;
+    margin-bottom: 27px;
+    border-bottom: 1px solid var(--border);
+}
+
+.information-section h2 {
+    margin: 0 0 15px;
+    font-size: 19px;
+    letter-spacing: -0.3px;
+}
+
+.hotel-description,
+.room-information p,
+.location-address {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ROOM INFORMATION
+   ========================================== */
+
+.room-information {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    background: var(--surface-soft);
+}
+
+.room-information h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.empty-message {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* ==========================================
+   AMENITIES
+   ========================================== */
+
+.amenities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+}
+
+.amenity-item {
+    min-height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.amenity-icon {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 25px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* ==========================================
+   HOTEL LOCATION MAP
+   ========================================== */
+
+.hotel-location-map {
+    width: 100%;
+    height: 280px;
+    margin-top: 15px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    background: #EEF1EE;
+}
+
+.location-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+#hotelDistance {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.directions-link {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.directions-link:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================
+   BOOKING CARD
+   ========================================== */
+
+.booking-panel {
+    position: sticky;
+    top: 22px;
+}
+
+.booking-card {
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-large);
+    background: #FFFFFF;
+    box-shadow: var(--shadow);
+}
+
+.booking-label {
+    margin: 0 0 7px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.booking-price {
+    color: var(--text-primary);
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.booking-price-note {
+    margin: 7px 0 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.booking-divider {
+    height: 1px;
+    margin: 20px 0;
+    background: var(--border);
+}
+
+.booking-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.booking-summary-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.booking-summary-row span {
+    color: var(--text-secondary);
+}
+
+.booking-summary-row strong {
+    color: var(--text-primary);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.request-booking-button {
+    width: 100%;
+    min-height: 47px;
+    margin-top: 23px;
+    border: 1px solid #1B703F;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #2B9459, #23834D);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow:
+            0 3px 0 #17673A,
+            0 5px 10px rgba(25, 105, 58, 0.15);
+    transition:
+            transform 120ms ease,
+            background 120ms ease,
+            box-shadow 120ms ease;
+}
+
+.request-booking-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2B9459, #196B3D);
+    transform: translateY(-1px);
+}
+
+.request-booking-button:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #17673A;
+}
+
+.request-booking-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    box-shadow: none;
+}
+
+.booking-note {
+    margin: 13px 0 0;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+
+.hotel-footer {
+    min-height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px 5%;
+    border-top: 1px solid var(--border);
+    background: #FFFFFF;
+}
+
+.footer-brand {
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.hotel-footer p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (max-width: 900px) {
+
+    .hotel-layout {
+        grid-template-columns: minmax(0, 1fr) 270px;
+        gap: 22px;
+    }
+
+    .hotel-gallery {
+        height: 330px;
+    }
+
+    .booking-card {
+        padding: 18px;
+    }
+
+}
+
+/* ==========================================
+   MOBILE
+   ========================================== */
+
+@media (max-width: 700px) {
+
+    .hotel-topbar {
+        min-height: 62px;
+        padding: 0 16px;
+    }
+
+    .brand-name {
+        font-size: 17px;
+    }
+
+    .brand-mark {
+        width: 31px;
+        height: 31px;
+    }
+
+    .topbar-actions {
+        gap: 12px;
+    }
+
+    .back-to-map {
+        font-size: 12px;
+    }
+
+    .account-button {
+        min-height: 35px;
+        padding: 0 11px;
+        font-size: 12px;
+    }
+
+    .hotel-main {
+        width: calc(100% - 30px);
+        padding: 23px 0 38px;
+    }
+
+    .hotel-heading {
+        margin-bottom: 18px;
+    }
+
+    .hotel-heading h1 {
+        font-size: 25px;
+    }
+
+    .hotel-address {
+        font-size: 12px;
+    }
+
+    .hotel-gallery {
+        height: 250px;
+        border-radius: 13px;
+    }
+
+    .hotel-gallery-section {
+        margin-bottom: 25px;
+    }
+
+    .hotel-thumbnail {
+        width: 72px;
+        height: 54px;
+    }
+
+    .hotel-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .hotel-information {
+        width: 100%;
+    }
+
+    .information-section {
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+    }
+
+    .information-section h2 {
+        font-size: 17px;
+    }
+
+    .hotel-description,
+    .room-information p,
+    .location-address {
+        font-size: 13px;
+    }
+
+    .amenities-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .amenity-item {
+        min-height: 41px;
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .hotel-location-map {
+        height: 230px;
+    }
+
+    .booking-panel {
+        position: static;
+        width: 100%;
+    }
+
+    .booking-card {
+        padding: 19px;
+        border-radius: 14px;
+    }
+
+    .booking-price {
+        font-size: 25px;
+    }
+
+    .request-booking-button {
+        min-height: 46px;
+    }
+
+    .hotel-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 17px 16px;
+    }
+
+}
+
+/* ==========================================
+   SMALL MOBILE
+   ========================================== */
+
+@media (max-width: 380px) {
+
+    .hotel-topbar {
+        padding: 0 11px;
+    }
+
+    .brand {
+        gap: 7px;
+    }
+
+    .brand-name {
+        font-size: 15px;
+    }
+
+    .topbar-actions {
+        gap: 8px;
+    }
+
+    .back-to-map {
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .account-button {
+        padding: 0 8px;
+        font-size: 11px;
+    }
+
+    .hotel-main {
+        width: calc(100% - 22px);
+    }
+
+    .hotel-gallery {
+        height: 210px;
+    }
+
+    .hotel-heading h1 {
+        font-size: 22px;
+    }
+
+    .amenities-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-price {
+        font-size: 23px;
+    }
+
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
