@@ -1,0 +1,538 @@
+/* Loaded after map.css / hotel.css. All rules are confined to customer pages. */
+body.or-customer-shell {
+    --customer-green: #23834d;
+    --customer-green-dark: #196b3d;
+    --customer-border: #dce7df;
+}
+
+.or-customer-shell .topbar,
+.or-customer-shell .hotel-topbar {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 24px;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    min-height: 78px;
+    padding: 14px clamp(16px, 2.2vw, 36px);
+    background: #fff;
+    border-bottom: 1px solid var(--customer-border);
+}
+
+.or-customer-shell .topbar.customer-header-with-search {
+    grid-template-columns: auto minmax(230px, 1fr) auto;
+}
+
+.or-customer-shell .topbar .brand,
+.or-customer-shell .hotel-topbar .brand {
+    min-width: 0;
+    width: max-content;
+    max-width: 100%;
+    gap: 9px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+.or-customer-shell .topbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 10px;
+}
+
+.or-customer-shell .topbar-actions .host-button,
+.or-customer-shell .topbar-actions .account-button,
+.or-customer-shell .topbar-actions .back-to-map {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.or-customer-shell .topbar-actions .host-button {
+    color: var(--customer-green-dark);
+    background: #eaf5ed;
+    border: 1px solid #d8ebdc;
+}
+
+.or-customer-shell .topbar-actions .account-button {
+    color: #fff;
+    background: var(--customer-green);
+    border: 1px solid var(--customer-green-dark);
+    box-shadow: none;
+}
+
+.or-customer-shell .topbar-actions .account-button:hover {
+    background: var(--customer-green-dark);
+}
+
+.or-customer-shell .topbar .customer-search {
+    position: static;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    justify-self: center;
+    width: 100%;
+    max-width: 660px;
+    min-width: 0;
+    height: auto;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    pointer-events: auto;
+    transition: none;
+}
+
+.or-customer-shell .customer-search .location-search {
+    position: static;
+    inset: auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: auto;
+}
+
+.or-customer-shell .customer-search .location-search label {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.or-customer-shell .customer-search .search-input-wrapper {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.or-customer-shell .customer-search #locationSearch {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    color: #202522;
+    background: #f8faf8;
+    border: 1px solid var(--customer-border);
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: none;
+}
+
+.or-customer-shell .customer-search #searchLocationBtn {
+    flex: 0 0 auto;
+    min-width: 72px;
+    min-height: 44px;
+    height: auto;
+    margin: 0;
+    padding: 0 14px;
+    color: #fff;
+    background: var(--customer-green);
+    border: 1px solid var(--customer-green-dark);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: none;
+}
+
+.or-customer-shell .customer-search #searchLocationBtn:hover:not(:disabled) {
+    background: var(--customer-green-dark);
+}
+
+.or-customer-shell .customer-search #locateMeBtn {
+    position: static;
+    inset: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    color: var(--customer-green-dark);
+    background: #eaf5ed;
+    border: 1px solid #d8ebdc;
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 14px;
+    pointer-events: auto;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.or-customer-shell .customer-search #locateMeBtn::before,
+.or-customer-shell .customer-search #locateMeBtn::after {
+    display: none;
+    content: none;
+}
+
+.or-customer-shell .customer-search #locateMeBtn svg {
+    display: block;
+    flex: none;
+    width: 21px;
+    height: 21px;
+    pointer-events: none;
+}
+
+.or-customer-shell .customer-search #locateMeBtn:hover:not(:disabled) {
+    background: #d9eddf;
+}
+
+.or-customer-shell .customer-search button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.or-customer-shell .topbar :focus-visible,
+.or-customer-shell .hotel-topbar :focus-visible {
+    outline: 3px solid #65b77a;
+    outline-offset: 3px;
+}
+
+.or-customer-shell .topbar .customer-header-notice,
+.or-customer-shell .hotel-topbar .customer-header-notice {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #a12a27;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.or-customer-shell .main-content {
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 29vw, 420px);
+}
+
+@media (max-width: 1000px) {
+    .or-customer-shell .topbar.customer-header-with-search {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px 16px;
+    }
+
+    .or-customer-shell .topbar.customer-header-with-search .customer-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        max-width: none;
+    }
+
+    .or-customer-shell .topbar.customer-header-with-search .topbar-actions {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 700px) {
+    body.or-customer-shell {
+        height: auto;
+        min-height: 100%;
+        overflow-x: clip;
+        overflow-y: auto;
+    }
+
+    .or-customer-shell .app-container {
+        height: auto;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+
+    .or-customer-shell .topbar,
+    .or-customer-shell .hotel-topbar {
+        min-height: 68px;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .or-customer-shell .topbar.customer-header-with-search {
+        gap: 10px;
+    }
+
+    .or-customer-shell .topbar .brand-name,
+    .or-customer-shell .hotel-topbar .brand-name {
+        font-size: 18px;
+        letter-spacing: -.6px;
+    }
+
+    .or-customer-shell .topbar .brand-mark,
+    .or-customer-shell .hotel-topbar .brand-mark {
+        width: 31px;
+        height: 31px;
+        font-size: 19px;
+        border-radius: 9px;
+        flex-shrink: 0;
+    }
+
+    .or-customer-shell .topbar-actions {
+        gap: 6px;
+    }
+
+    .or-customer-shell .topbar-actions .host-button,
+    .or-customer-shell .topbar-actions .account-button,
+    .or-customer-shell .topbar-actions .back-to-map {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .or-customer-shell .customer-search #locationSearch {
+        font-size: 16px;
+    }
+
+    .or-customer-shell .main-content {
+        display: grid;
+        flex: 1 0 auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(320px, 46dvh) minmax(230px, auto);
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+    }
+
+    .or-customer-shell .map-section {
+        grid-column: 1;
+        grid-row: 1;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+    }
+
+    .or-customer-shell .discovery-panel {
+        grid-column: 1;
+        grid-row: 2;
+        width: 100%;
+        min-width: 0;
+        min-height: 230px;
+        height: auto;
+        border-left: 0;
+        border-top: 1px solid var(--customer-border);
+        overflow: visible;
+    }
+
+    .or-customer-shell .hotel-results {
+        max-height: 58dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .or-customer-shell .hotel-topbar .topbar-actions {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .or-customer-shell .topbar,
+    .or-customer-shell .hotel-topbar {
+        padding: 10px;
+        column-gap: 6px;
+    }
+
+    .or-customer-shell .topbar.customer-header-with-search {
+        column-gap: 6px;
+    }
+
+    .or-customer-shell .topbar .brand,
+    .or-customer-shell .hotel-topbar .brand {
+        gap: 6px;
+    }
+
+    .or-customer-shell .topbar .brand-name,
+    .or-customer-shell .hotel-topbar .brand-name {
+        font-size: 16px;
+    }
+
+    .or-customer-shell .topbar .brand-mark,
+    .or-customer-shell .hotel-topbar .brand-mark {
+        width: 28px;
+        height: 28px;
+        font-size: 17px;
+    }
+
+    .or-customer-shell .topbar-actions .host-button,
+    .or-customer-shell .topbar-actions .account-button,
+    .or-customer-shell .topbar-actions .back-to-map {
+        padding: 8px;
+        font-size: 11.5px;
+    }
+
+    .or-customer-shell .topbar-actions .host-button {
+        max-width: 92px;
+        white-space: normal;
+    }
+
+    .or-customer-shell .hotel-topbar .topbar-actions .back-to-map {
+        max-width: 78px;
+        white-space: normal;
+    }
+
+    .or-customer-shell .customer-search #searchLocationBtn {
+        min-width: 62px;
+        padding: 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .or-customer-shell .topbar button,
+    .or-customer-shell .hotel-topbar button {
+        transition: none;
+    }
+}
+
+
+/* ONLYROOMS RESPONSIVE HEADER ICONS */
+
+.or-customer-shell .customer-action-icon {
+    display: none;
+    width: 21px;
+    height: 21px;
+    flex: none;
+    pointer-events: none;
+}
+
+.or-customer-shell .customer-action-label {
+    white-space: nowrap;
+}
+
+/* Compact phone layout */
+
+@media (max-width: 700px) {
+
+    .or-customer-shell .topbar,
+    .or-customer-shell .hotel-topbar {
+        padding: 10px 12px;
+        min-height: 64px;
+        gap: 8px;
+        box-sizing: border-box;
+    }
+
+    .or-customer-shell .topbar-actions {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .or-customer-shell .topbar .customer-action-label,
+    .or-customer-shell .hotel-topbar .customer-action-label {
+        display: none;
+    }
+
+    .or-customer-shell .topbar .customer-action-icon,
+    .or-customer-shell .hotel-topbar .customer-action-icon {
+        display: block;
+    }
+
+    .or-customer-shell .topbar-actions .host-button,
+    .or-customer-shell .topbar-actions .account-button,
+    .or-customer-shell .topbar-actions .back-to-map,
+    .or-customer-shell .customer-search #searchLocationBtn,
+    .or-customer-shell .customer-search #locateMeBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+
+        height: 44px;
+        min-height: 44px;
+
+        flex: 0 0 44px;
+        padding: 0;
+        margin: 0;
+        gap: 0;
+
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    .or-customer-shell .hotel-topbar
+    .back-to-map > span[aria-hidden="true"] {
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .or-customer-shell .customer-search {
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .or-customer-shell .customer-search
+    .search-input-wrapper {
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .or-customer-shell .customer-search #locationSearch {
+        min-width: 0;
+        width: 100%;
+        height: 44px;
+        font-size: 16px;
+        padding: 0 10px;
+        box-sizing: border-box;
+    }
+
+    .or-customer-shell .topbar .brand-name,
+    .or-customer-shell .hotel-topbar .brand-name {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .or-customer-shell .topbar,
+    .or-customer-shell .hotel-topbar {
+        padding: 8px;
+        gap: 6px;
+    }
+
+    .or-customer-shell .topbar .brand-name,
+    .or-customer-shell .hotel-topbar .brand-name {
+        font-size: 16px;
+    }
+
+    .or-customer-shell .customer-search {
+        gap: 5px;
+    }
+
+    .or-customer-shell .customer-search
+    .search-input-wrapper {
+        gap: 5px;
+    }
+}

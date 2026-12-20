@@ -1,0 +1,304 @@
+.or-request-inbox {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    margin: 18px 0 0;
+    padding: 0;
+    color: #202a24;
+    background: #fff;
+    border: 1px solid #dce7df;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: left;
+}
+
+.or-request-inbox > .or-inbox-summary {
+    padding: 17px 19px;
+    color: #205d39;
+    background: #f4faf6;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.or-request-inbox > .or-inbox-summary::marker {
+    color: #23834d;
+}
+
+.or-request-inbox[open] > .or-inbox-summary {
+    border-bottom: 1px solid #e3ece6;
+}
+
+.or-request-inbox .or-inbox-body {
+    display: grid;
+    gap: 15px;
+    min-width: 0;
+    padding: 18px;
+}
+
+.or-request-inbox .or-inbox-toolbar,
+.or-request-inbox .or-inbox-card-heading,
+.or-request-inbox .or-inbox-tabs,
+.or-request-inbox .or-inbox-form-actions,
+.or-request-inbox .or-inbox-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 0;
+    gap: 10px;
+}
+
+.or-request-inbox .or-inbox-toolbar,
+.or-request-inbox .or-inbox-card-heading {
+    justify-content: space-between;
+}
+
+.or-request-inbox .or-inbox-toolbar h3,
+.or-request-inbox .or-inbox-card h4 {
+    margin: 0;
+    color: #202a24;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.or-request-inbox .or-inbox-toolbar h3 {
+    font-size: 16px;
+}
+
+.or-request-inbox .or-inbox-card h4 {
+    flex: 1 1 180px;
+    font-size: 15px;
+}
+
+.or-request-inbox .or-inbox-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 13px;
+    color: #205d39;
+    background: #f3f8f4;
+    border: 1px solid #d2e4d7;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+    box-shadow: none;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.or-request-inbox .or-inbox-button:hover:not(:disabled),
+.or-request-inbox .or-inbox-tabs .or-inbox-button[aria-pressed="true"] {
+    color: #164f2d;
+    background: #e3f1e7;
+    border-color: #93bea1;
+}
+
+.or-request-inbox .or-inbox-primary {
+    color: #fff;
+    background: #23834d;
+    border-color: #196b3d;
+}
+
+.or-request-inbox .or-inbox-primary:hover:not(:disabled) {
+    color: #fff;
+    background: #196b3d;
+}
+
+.or-request-inbox .or-inbox-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.or-request-inbox :focus-visible {
+    outline: 3px solid #65b77a;
+    outline-offset: 3px;
+}
+
+.or-request-inbox .or-inbox-status,
+.or-request-inbox .or-inbox-empty,
+.or-request-inbox .or-inbox-meta,
+.or-request-inbox .or-inbox-page-label {
+    margin: 0;
+    color: #68756c;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.or-request-inbox .or-inbox-status:empty {
+    display: none;
+}
+
+.or-request-inbox .or-inbox-error {
+    margin: 0;
+    color: #a12a27;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.or-request-inbox .or-inbox-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    align-items: start;
+    gap: 13px;
+    min-width: 0;
+}
+
+.or-request-inbox .or-inbox-card {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 15px;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 11px;
+}
+
+.or-request-inbox .or-inbox-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    width: auto;
+    padding: 4px 8px;
+    color: #205d39;
+    background: #eaf5ed;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.or-request-inbox .or-inbox-muted {
+    color: #66716a;
+    background: #edf0ee;
+}
+
+.or-request-inbox .or-inbox-fields {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 7px 13px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.or-request-inbox .or-inbox-fields dt {
+    margin: 0;
+    color: #68756c;
+}
+
+.or-request-inbox .or-inbox-fields dd {
+    min-width: 0;
+    margin: 0;
+    color: #202a24;
+    overflow-wrap: anywhere;
+}
+
+.or-request-inbox .or-inbox-note {
+    margin: 0;
+    color: #35443a;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.or-request-inbox .or-inbox-replies {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.or-request-inbox .or-inbox-replies summary {
+    padding: 6px 0;
+    color: #205d39;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.or-request-inbox .or-inbox-reply-entry {
+    display: grid;
+    gap: 5px;
+    margin: 9px 0 0;
+    padding: 11px;
+    background: #f6f9f7;
+    border-radius: 8px;
+}
+
+.or-request-inbox .or-inbox-reply-form {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid #e3ece6;
+}
+
+.or-request-inbox .or-inbox-reply-form label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    color: #35443a;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.or-request-inbox .or-inbox-reply-form textarea,
+.or-request-inbox .or-inbox-reply-form select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    padding: 10px;
+    color: #202a24;
+    background: #fff;
+    border: 1px solid #cdded2;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.or-request-inbox .or-inbox-reply-form textarea {
+    resize: vertical;
+}
+
+.or-request-inbox .or-inbox-pagination {
+    justify-content: center;
+    padding-top: 2px;
+}
+
+@media (max-width: 480px) {
+    .or-request-inbox > .or-inbox-summary {
+        padding: 14px;
+    }
+
+    .or-request-inbox .or-inbox-body {
+        padding: 12px;
+    }
+
+    .or-request-inbox .or-inbox-card {
+        padding: 12px;
+    }
+
+    .or-request-inbox .or-inbox-button {
+        min-height: 44px;
+    }
+
+    .or-request-inbox .or-inbox-reply-form textarea,
+    .or-request-inbox .or-inbox-reply-form select {
+        font-size: 16px;
+    }
+}

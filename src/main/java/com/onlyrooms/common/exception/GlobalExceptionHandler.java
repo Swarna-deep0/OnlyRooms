@@ -1,6 +1,13 @@
 package com.onlyrooms.common.exception;
 
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -114,6 +121,91 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.NOT_FOUND,
                 "Requested resource was not found."
+        );
+    }
+
+    // Invalid path variables or query parameter types.
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for parameter '" + ex.getName() + "'."
+        );
+    }
+
+    // Malformed JSON or incompatible request body values.
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleUnreadableBody(
+            HttpMessageNotReadableException ex) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Invalid or malformed request body."
+        );
+    }
+
+    // Required query parameters.
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingParameter(
+            MissingServletRequestParameterException ex) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "Required parameter '" + ex.getParameterName() + "' is missing."
+        );
+    }
+
+    // Required multipart form fields or files.
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Map<String, Object>> handleMissingPart(
+            MissingServletRequestPartException ex) {
+
+        return buildResponse(
+                HttpStatus.BAD_REQUEST,
+                "A required request part is missing."
+        );
+    }
+
+    // Unsupported HTTP methods.
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnsupportedMethod(
+            HttpRequestMethodNotSupportedException ex) {
+
+        ResponseEntity<Map<String, Object>> response = buildResponse(
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "This HTTP method is not supported for the requested endpoint."
+        );
+
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .headers(ex.getHeaders())
+                .body(response.getBody());
+    }
+
+    // Unsupported request content types.
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnsupportedMediaType(
+            HttpMediaTypeNotSupportedException ex) {
+
+        ResponseEntity<Map<String, Object>> response = buildResponse(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Unsupported request content type."
+        );
+
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .headers(ex.getHeaders())
+                .body(response.getBody());
+    }
+
+    // Multipart requests exceeding the configured upload limit.
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleUploadSizeExceeded(
+            MaxUploadSizeExceededException ex) {
+
+        return buildResponse(
+                HttpStatus.PAYLOAD_TOO_LARGE,
+                "The uploaded file or request exceeds the permitted size."
         );
     }
 

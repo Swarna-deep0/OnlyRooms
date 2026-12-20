@@ -1,6 +1,8 @@
 package com.onlyrooms.user.dto;
 
 import com.onlyrooms.user.entity.UserRole;
+import com.onlyrooms.auth.host.HostAuthMode;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.time.LocalDateTime;
 
@@ -14,6 +16,8 @@ public class UserResponse {
     private boolean emailVerified;
     private boolean phoneVerified;
     private LocalDateTime createdAt;
+    private HostAuthMode hostAuthMode;
+    private Boolean hostIdentityReady;
 
     public UserResponse(String id, String fullName, String email,
                         String phone, UserRole role,
@@ -30,6 +34,18 @@ public class UserResponse {
         this.phoneVerified = phoneVerified;
         this.createdAt = createdAt;
     }
+
+    public UserResponse withHostIdentity(HostAuthMode method, boolean ready) {
+        this.hostAuthMode = method;
+        this.hostIdentityReady = method == null ? null : ready;
+        return this;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public HostAuthMode getHostAuthMode() { return hostAuthMode; }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public Boolean getHostIdentityReady() { return hostIdentityReady; }
 
     public String getId() {
         return id;

@@ -4,7 +4,12 @@ import com.onlyrooms.auth.delivery.OtpDeliveryService;
 import com.onlyrooms.auth.entity.OtpChallenge;
 import com.onlyrooms.auth.entity.OtpPurpose;
 import com.onlyrooms.auth.repository.OtpRepository;
+import com.onlyrooms.landlord.entity.LandlordProfile;
+import com.onlyrooms.landlord.repository.LandlordProfileRepository;
+import com.onlyrooms.tenant.entity.TenantProfile;
+import com.onlyrooms.tenant.repository.TenantProfileRepository;
 import com.onlyrooms.user.entity.User;
+import com.onlyrooms.user.entity.UserRole;
 import com.onlyrooms.user.repository.UserRepository;
 
 import org.springframework.http.HttpStatus;
@@ -19,10 +24,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 
-import com.onlyrooms.tenant.entity.TenantProfile;
-import com.onlyrooms.tenant.repository.TenantProfileRepository;
-import com.onlyrooms.user.entity.UserRole;
-
 @Service
 public class OtpService {
 
@@ -36,6 +37,7 @@ public class OtpService {
     private final PasswordEncoder passwordEncoder;
     private final OtpDeliveryService otpDeliveryService;
     private final TenantProfileRepository tenantProfileRepository;
+    private final LandlordProfileRepository landlordProfileRepository;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -44,29 +46,40 @@ public class OtpService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             OtpDeliveryService otpDeliveryService,
-            TenantProfileRepository tenantProfileRepository) {
+            TenantProfileRepository tenantProfileRepository,
+            LandlordProfileRepository landlordProfileRepository) {
 
         this.otpRepository = otpRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.otpDeliveryService = otpDeliveryService;
         this.tenantProfileRepository = tenantProfileRepository;
+        this.landlordProfileRepository = landlordProfileRepository;
     }
 
     // Existing email/phone OTP functionality
 
     public String requestOtp(String destination, OtpPurpose purpose) {
+        return requestOtp(destination, purpose, false);
+    }
 
-        if (purpose == OtpPurpose.PASSWORD_RESET) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Use the forgot password endpoint."
-            );
+    public String requestCustomerOtp(String destination, OtpPurpose purpose) {
+        validateGenericOtpPurpose(purpose);
+        try {
+            requestOtp(destination, purpose, true);
+        } catch (ResponseStatusException ex) {
+            // Do not reveal absence, other roles, verification state or cooldown.
+            if (!ex.getStatusCode().is4xxClientError()) throw ex;
         }
+        return "If verification is needed, a code will be sent to your contact.";
+    }
+
+    private String requestOtp(String destination, OtpPurpose purpose, boolean customerOnly) {
+        validateGenericOtpPurpose(purpose);
 
         destination = normalizeDestination(destination, purpose);
 
-        User user = findUser(destination, purpose);
+        User user = findUser(destination, purpose, customerOnly);
 
         if (purpose == OtpPurpose.EMAIL_VERIFICATION
                 && user.isEmailVerified()) {
@@ -130,21 +143,27 @@ public class OtpService {
         return "OTP sent successfully. It expires in 5 minutes.";
     }
 
-    public String verifyOtp(
-            String destination,
-            String otp,
-            OtpPurpose purpose) {
+    public String verifyOtp(String destination, String otp, OtpPurpose purpose) {
+        return verifyOtp(destination, otp, purpose, false);
+    }
 
-        if (purpose == OtpPurpose.PASSWORD_RESET) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Use the password reset endpoint."
-            );
+    public String verifyCustomerOtp(String destination, String otp, OtpPurpose purpose) {
+        validateGenericOtpPurpose(purpose);
+        try {
+            return verifyOtp(destination, otp, purpose, true);
+        } catch (ResponseStatusException ex) {
+            if (!ex.getStatusCode().is4xxClientError()) throw ex;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Unable to verify the code. Check it or request a new one.");
         }
+    }
+
+    private String verifyOtp(String destination, String otp, OtpPurpose purpose, boolean customerOnly) {
+        validateGenericOtpPurpose(purpose);
 
         destination = normalizeDestination(destination, purpose);
 
-        User user = findUser(destination, purpose);
+        User user = findUser(destination, purpose, customerOnly);
 
         Instant now = Instant.now();
 
@@ -220,17 +239,449 @@ public class OtpService {
         return "OTP verified successfully.";
     }
 
+    // Tenant profile unlock: request OTP
+
+    public String requestTenantProfileUnlockOtp(String userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found."
+                ));
+
+        if (user.getRole() != UserRole.TENANT) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only tenants can unlock tenant profiles."
+            );
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Verify your email before unlocking your profile."
+            );
+        }
+
+        String email = normalizeDestination(
+                user.getEmail(),
+                OtpPurpose.EMAIL_VERIFICATION
+        );
+
+        TenantProfile profile = tenantProfileRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tenant profile not found."
+                ));
+
+        if (!profile.isProfileLocked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Tenant profile is already unlocked."
+            );
+        }
+
+        Instant now = Instant.now();
+
+        List<OtpChallenge> activeChallenges =
+                otpRepository.findByUserIdAndPurposeAndConsumedFalse(
+                        userId,
+                        OtpPurpose.TENANT_PROFILE_UNLOCK
+                );
+
+        for (OtpChallenge challenge : activeChallenges) {
+
+            if (Duration.between(
+                    challenge.getLastSentAt(), now).getSeconds()
+                    < RESEND_COOLDOWN_SECONDS) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Please wait 60 seconds before requesting another OTP."
+                );
+            }
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+        }
+
+        String otp = generateOtp();
+
+        String otpHash = passwordEncoder.encode(otp);
+
+        OtpChallenge challenge = new OtpChallenge(
+                userId,
+                email,
+                OtpPurpose.TENANT_PROFILE_UNLOCK,
+                otpHash,
+                now,
+                now.plus(Duration.ofMinutes(OTP_EXPIRY_MINUTES)),
+                now
+        );
+
+        otpRepository.save(challenge);
+
+        otpDeliveryService.sendOtp(
+                email,
+                otp,
+                OtpPurpose.TENANT_PROFILE_UNLOCK
+        );
+
+        return "Tenant profile unlock OTP sent successfully. It expires in 5 minutes.";
+    }
+
+    // Tenant profile unlock: verify OTP
+
+    public String verifyTenantProfileUnlockOtp(
+            String userId,
+            String otp) {
+
+        if (otp == null || !otp.matches("\\d{6}")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Enter a valid six-digit OTP."
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found."
+                ));
+
+        if (user.getRole() != UserRole.TENANT) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only tenants can unlock tenant profiles."
+            );
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Verified email is required."
+            );
+        }
+
+        TenantProfile profile = tenantProfileRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tenant profile not found."
+                ));
+
+        if (!profile.isProfileLocked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Tenant profile is already unlocked."
+            );
+        }
+
+        OtpChallenge challenge = otpRepository
+                .findFirstByUserIdAndPurposeAndConsumedFalseOrderByCreatedAtDesc(
+                        userId,
+                        OtpPurpose.TENANT_PROFILE_UNLOCK
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "No active unlock OTP found."
+                ));
+
+        String email = normalizeDestination(
+                user.getEmail(),
+                OtpPurpose.EMAIL_VERIFICATION
+        );
+
+        if (!challenge.getDestination().equals(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid OTP destination."
+            );
+        }
+
+        Instant now = Instant.now();
+
+        if (!now.isBefore(challenge.getExpiresAt())) {
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "OTP expired. Request a new OTP."
+            );
+        }
+
+        if (challenge.getAttempts() >= MAX_ATTEMPTS) {
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Maximum OTP attempts exceeded."
+            );
+        }
+
+        boolean matches = passwordEncoder.matches(
+                otp,
+                challenge.getOtpHash()
+        );
+
+        if (!matches) {
+
+            challenge.setAttempts(challenge.getAttempts() + 1);
+
+            if (challenge.getAttempts() >= MAX_ATTEMPTS) {
+                challenge.setConsumed(true);
+            }
+
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Incorrect OTP."
+            );
+        }
+
+        challenge.setConsumed(true);
+        otpRepository.save(challenge);
+
+        return "Tenant profile unlock OTP verified successfully.";
+    }
+
+    // Landlord profile unlock: request OTP
+
+    public String requestLandlordProfileUnlockOtp(String userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found."
+                ));
+
+        if (user.getRole() != UserRole.LANDLORD) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only landlords can unlock landlord profiles."
+            );
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Verify your email before unlocking your profile."
+            );
+        }
+
+        String email = normalizeDestination(
+                user.getEmail(),
+                OtpPurpose.EMAIL_VERIFICATION
+        );
+
+        LandlordProfile profile = landlordProfileRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Landlord profile not found."
+                ));
+
+        if (!profile.isProfileLocked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Landlord profile is already unlocked."
+            );
+        }
+
+        Instant now = Instant.now();
+
+        List<OtpChallenge> activeChallenges =
+                otpRepository.findByUserIdAndPurposeAndConsumedFalse(
+                        userId,
+                        OtpPurpose.LANDLORD_PROFILE_UNLOCK
+                );
+
+        for (OtpChallenge challenge : activeChallenges) {
+
+            if (Duration.between(
+                    challenge.getLastSentAt(), now).getSeconds()
+                    < RESEND_COOLDOWN_SECONDS) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,
+                        "Please wait 60 seconds before requesting another OTP."
+                );
+            }
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+        }
+
+        String otp = generateOtp();
+
+        String otpHash = passwordEncoder.encode(otp);
+
+        OtpChallenge challenge = new OtpChallenge(
+                userId,
+                email,
+                OtpPurpose.LANDLORD_PROFILE_UNLOCK,
+                otpHash,
+                now,
+                now.plus(Duration.ofMinutes(OTP_EXPIRY_MINUTES)),
+                now
+        );
+
+        otpRepository.save(challenge);
+
+        otpDeliveryService.sendOtp(
+                email,
+                otp,
+                OtpPurpose.LANDLORD_PROFILE_UNLOCK
+        );
+
+        return "Landlord profile unlock OTP sent successfully. It expires in 5 minutes.";
+    }
+
+    // Landlord profile unlock: verify OTP
+
+    public String verifyLandlordProfileUnlockOtp(
+            String userId,
+            String otp) {
+
+        if (otp == null || !otp.matches("\\d{6}")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Enter a valid six-digit OTP."
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found."
+                ));
+
+        if (user.getRole() != UserRole.LANDLORD) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only landlords can unlock landlord profiles."
+            );
+        }
+
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Verified email is required."
+            );
+        }
+
+        LandlordProfile profile = landlordProfileRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Landlord profile not found."
+                ));
+
+        if (!profile.isProfileLocked()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Landlord profile is already unlocked."
+            );
+        }
+
+        OtpChallenge challenge = otpRepository
+                .findFirstByUserIdAndPurposeAndConsumedFalseOrderByCreatedAtDesc(
+                        userId,
+                        OtpPurpose.LANDLORD_PROFILE_UNLOCK
+                )
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "No active landlord profile unlock OTP found."
+                ));
+
+        String email = normalizeDestination(
+                user.getEmail(),
+                OtpPurpose.EMAIL_VERIFICATION
+        );
+
+        if (!challenge.getDestination().equals(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid OTP destination."
+            );
+        }
+
+        Instant now = Instant.now();
+
+        if (!now.isBefore(challenge.getExpiresAt())) {
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "OTP expired. Request a new OTP."
+            );
+        }
+
+        if (challenge.getAttempts() >= MAX_ATTEMPTS) {
+
+            challenge.setConsumed(true);
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "Maximum OTP attempts exceeded."
+            );
+        }
+
+        boolean matches = passwordEncoder.matches(
+                otp,
+                challenge.getOtpHash()
+        );
+
+        if (!matches) {
+
+            challenge.setAttempts(challenge.getAttempts() + 1);
+
+            if (challenge.getAttempts() >= MAX_ATTEMPTS) {
+                challenge.setConsumed(true);
+            }
+
+            otpRepository.save(challenge);
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Incorrect OTP."
+            );
+        }
+
+        challenge.setConsumed(true);
+        otpRepository.save(challenge);
+
+        return "Landlord profile unlock OTP verified successfully.";
+    }
+
     // Forgot password: request OTP
 
     public String requestPasswordResetOtp(String email) {
+        return requestPasswordResetOtp(email, false);
+    }
 
+    public String requestCustomerPasswordResetOtp(String email) {
+        return requestPasswordResetOtp(email, true);
+    }
+
+    private String requestPasswordResetOtp(String email, boolean customerOnly) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 
-        // Do not reveal whether an account exists.
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElse(null);
+        User user = (customerOnly
+                ? userRepository.findByEmailAndRole(normalizedEmail, UserRole.TENANT)
+                : userRepository.findByEmail(normalizedEmail)).orElse(null);
 
-        if (user == null || !user.isEmailVerified()) {
+        if (user == null || (customerOnly && user.getRole() != UserRole.TENANT)
+                || user.getHostAuthMode() != null || !user.isEmailVerified()) {
             return "If a verified account exists for this email, a password reset OTP has been sent.";
         }
 
@@ -277,264 +728,24 @@ public class OtpService {
         return "If a verified account exists for this email, a password reset OTP has been sent.";
     }
 
-    // Tenant profile unlock: request OTP
-
-    public String requestTenantProfileUnlockOtp(String userId) {
-
-        // 1. Find authenticated user
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found."
-                ));
-
-        // 2. Verify TENANT role
-
-        if (user.getRole() != UserRole.TENANT) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only tenants can unlock tenant profiles."
-            );
-        }
-
-        // 3. Verify registered email
-
-        if (!user.isEmailVerified()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Verify your email before unlocking your profile."
-            );
-        }
-
-        String email = normalizeDestination(
-                user.getEmail(),
-                OtpPurpose.EMAIL_VERIFICATION
-        );
-
-        // 4. Find tenant profile
-
-        TenantProfile profile = tenantProfileRepository
-                .findByUserId(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Tenant profile not found."
-                ));
-
-        // 5. Check profile lock status
-
-        if (!profile.isProfileLocked()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Tenant profile is already unlocked."
-            );
-        }
-
-        Instant now = Instant.now();
-
-        // 6. Check existing unlock challenges
-
-        List<OtpChallenge> activeChallenges =
-                otpRepository.findByUserIdAndPurposeAndConsumedFalse(
-                        userId,
-                        OtpPurpose.TENANT_PROFILE_UNLOCK
-                );
-
-        for (OtpChallenge challenge : activeChallenges) {
-
-            if (Duration.between(
-                    challenge.getLastSentAt(), now).getSeconds()
-                    < RESEND_COOLDOWN_SECONDS) {
-
-                throw new ResponseStatusException(
-                        HttpStatus.TOO_MANY_REQUESTS,
-                        "Please wait 60 seconds before requesting another OTP."
-                );
-            }
-
-            challenge.setConsumed(true);
-            otpRepository.save(challenge);
-        }
-
-        // 7. Generate OTP
-
-        String otp = generateOtp();
-
-        String otpHash = passwordEncoder.encode(otp);
-
-        // 8. Create challenge
-
-        OtpChallenge challenge = new OtpChallenge(
-                userId,
-                email,
-                OtpPurpose.TENANT_PROFILE_UNLOCK,
-                otpHash,
-                now,
-                now.plus(Duration.ofMinutes(OTP_EXPIRY_MINUTES)),
-                now
-        );
-
-        otpRepository.save(challenge);
-
-        // 9. Deliver OTP
-
-        otpDeliveryService.sendOtp(
-                email,
-                otp,
-                OtpPurpose.TENANT_PROFILE_UNLOCK
-        );
-
-        return "Tenant profile unlock OTP sent successfully. It expires in 5 minutes.";
-    }
-
-    // Tenant profile unlock: verify OTP
-
-    public String verifyTenantProfileUnlockOtp(
-            String userId,
-            String otp) {
-
-        // 1. Validate OTP input
-
-        if (otp == null || !otp.matches("\\d{6}")) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Enter a valid six-digit OTP."
-            );
-        }
-
-        // 2. Find user
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "User not found."
-                ));
-
-        // 3. Verify role
-
-        if (user.getRole() != UserRole.TENANT) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only tenants can unlock tenant profiles."
-            );
-        }
-
-        // 4. Verify email
-
-        if (!user.isEmailVerified()) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Verified email is required."
-            );
-        }
-
-        // 5. Verify profile exists and is locked
-
-        TenantProfile profile = tenantProfileRepository
-                .findByUserId(userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Tenant profile not found."
-                ));
-
-        if (!profile.isProfileLocked()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Tenant profile is already unlocked."
-            );
-        }
-
-        // 6. Find latest active unlock OTP
-
-        OtpChallenge challenge = otpRepository
-                .findFirstByUserIdAndPurposeAndConsumedFalseOrderByCreatedAtDesc(
-                        userId,
-                        OtpPurpose.TENANT_PROFILE_UNLOCK
-                )
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "No active unlock OTP found."
-                ));
-
-        String email = normalizeDestination(
-                user.getEmail(),
-                OtpPurpose.EMAIL_VERIFICATION
-        );
-
-        if (!challenge.getDestination().equals(email)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Invalid OTP destination."
-            );
-        }
-
-        Instant now = Instant.now();
-
-        // 7. Check expiry
-
-        if (!now.isBefore(challenge.getExpiresAt())) {
-
-            challenge.setConsumed(true);
-            otpRepository.save(challenge);
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "OTP expired. Request a new OTP."
-            );
-        }
-
-        // 8. Check maximum attempts
-
-        if (challenge.getAttempts() >= MAX_ATTEMPTS) {
-
-            challenge.setConsumed(true);
-            otpRepository.save(challenge);
-
-            throw new ResponseStatusException(
-                    HttpStatus.TOO_MANY_REQUESTS,
-                    "Maximum OTP attempts exceeded."
-            );
-        }
-
-        // 9. Verify BCrypt hash
-
-        boolean matches = passwordEncoder.matches(
-                otp,
-                challenge.getOtpHash()
-        );
-
-        if (!matches) {
-
-            challenge.setAttempts(challenge.getAttempts() + 1);
-
-            if (challenge.getAttempts() >= MAX_ATTEMPTS) {
-                challenge.setConsumed(true);
-            }
-
-            otpRepository.save(challenge);
-
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Incorrect OTP."
-            );
-        }
-
-        // 10. Consume OTP
-
-        challenge.setConsumed(true);
-        otpRepository.save(challenge);
-
-        return "Tenant profile unlock OTP verified successfully.";
-    }
-
     // Forgot password: verify OTP and update password
 
-    public String resetPassword(
-            String email,
-            String otp,
-            String newPassword,
-            String confirmPassword) {
+    public String resetPassword(String email, String otp, String newPassword, String confirmPassword) {
+        return resetPassword(email, otp, newPassword, confirmPassword, false);
+    }
 
+    public String resetCustomerPassword(String email, String otp, String newPassword, String confirmPassword) {
+        try {
+            return resetPassword(email, otp, newPassword, confirmPassword, true);
+        } catch (ResponseStatusException ex) {
+            if (!ex.getStatusCode().is4xxClientError()) throw ex;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Unable to reset your password. Check the details or request a new code.");
+        }
+    }
+
+    private String resetPassword(String email, String otp, String newPassword, String confirmPassword,
+                                 boolean customerOnly) {
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
 
         if (!newPassword.equals(confirmPassword)) {
@@ -555,17 +766,21 @@ public class OtpService {
             );
         }
 
-        User user = userRepository.findByEmail(normalizedEmail)
+        User user = (customerOnly
+                ? userRepository.findByEmailAndRole(normalizedEmail, UserRole.TENANT)
+                : userRepository.findByEmail(normalizedEmail))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Invalid or expired password reset OTP."
                 ));
 
+        if ((customerOnly && user.getRole() != UserRole.TENANT) || user.getHostAuthMode() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Invalid or expired password reset OTP.");
+        }
         if (!user.isEmailVerified()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Email must be verified before resetting the password."
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Email must be verified before resetting the password.");
         }
 
         Instant now = Instant.now();
@@ -629,7 +844,6 @@ public class OtpService {
             );
         }
 
-        // Consume the OTP before changing the password.
         challenge.setConsumed(true);
         otpRepository.save(challenge);
 
@@ -639,6 +853,18 @@ public class OtpService {
         return "Password reset successfully. You can now log in.";
     }
 
+    private void validateGenericOtpPurpose(OtpPurpose purpose) {
+
+        if (purpose != OtpPurpose.EMAIL_VERIFICATION
+                && purpose != OtpPurpose.PHONE_VERIFICATION) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "This OTP purpose requires a dedicated endpoint."
+            );
+        }
+    }
+
     private String generateOtp() {
 
         int number = secureRandom.nextInt(1_000_000);
@@ -646,15 +872,25 @@ public class OtpService {
         return String.format("%06d", number);
     }
 
-    private User findUser(String destination, OtpPurpose purpose) {
+    private User findUser(String destination, OtpPurpose purpose, boolean customerOnly) {
 
-        return (purpose == OtpPurpose.EMAIL_VERIFICATION
-                ? userRepository.findByEmail(destination)
-                : userRepository.findByPhone(destination))
+        User user = (customerOnly
+                ? (purpose == OtpPurpose.EMAIL_VERIFICATION
+                    ? userRepository.findByEmailAndRole(destination, UserRole.TENANT)
+                    : userRepository.findByPhoneAndRole(destination, UserRole.TENANT))
+                : (purpose == OtpPurpose.EMAIL_VERIFICATION
+                    ? userRepository.findByEmail(destination)
+                    : userRepository.findByPhone(destination)))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "No registered user found."
                 ));
+        if (customerOnly && user.getRole() != UserRole.TENANT) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No registered user found.");
+        }
+        if (user.getHostAuthMode() != null) throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Use the original sign-in method for this account.");
+        return user;
     }
 
     private String normalizeDestination(

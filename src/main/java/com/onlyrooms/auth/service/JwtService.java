@@ -24,17 +24,29 @@ public class JwtService {
     }
 
     public String generateToken(User user) {
+        return generate(user, null);
+    }
 
+    public String generateCustomerDemoToken(User user, String session) {
+        if (user.getRole() != com.onlyrooms.user.entity.UserRole.TENANT || session == null)
+            throw new IllegalArgumentException("Invalid customer session");
+        return generate(user, session);
+    }
+
+    private String generate(User user, String session) {
         Instant now = Instant.now();
 
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder claimsBuilder = JwtClaimsSet.builder()
                 .issuer("georent")
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expirationSeconds))
                 .subject(user.getId())
-                .claim("email", user.getEmail())
-                .claim("role", user.getRole().name())
-                .build();
+                .claim("role", user.getRole().name());
+
+        if (user.getEmail() != null) claimsBuilder.claim("email", user.getEmail());
+        if (user.getHostAuthMode() != null) claimsBuilder.claim("hostAuthMode", user.getHostAuthMode().name());
+        if (session != null) claimsBuilder.claim("customerDemoSession", session);
+        JwtClaimsSet claims = claimsBuilder.build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
 

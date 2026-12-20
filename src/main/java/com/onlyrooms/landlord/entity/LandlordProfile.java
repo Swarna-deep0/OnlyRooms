@@ -29,6 +29,9 @@ public class LandlordProfile {
     private LandlordVerificationStatus verificationStatus =
             LandlordVerificationStatus.PENDING;
 
+    // Kept in this document so a review and its audit intent commit together.
+    private HostApplication hostApplication;
+
     public LandlordProfile() {
     }
 
@@ -83,5 +86,11 @@ public class LandlordProfile {
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public HostApplication getHostApplication() { return hostApplication; }
+
+    public void setHostApplication(HostApplication hostApplication) {
+        this.hostApplication = hostApplication;
     }
 }

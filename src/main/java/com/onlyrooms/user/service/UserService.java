@@ -4,6 +4,7 @@ import com.onlyrooms.common.exception.EmailAlreadyRegisteredException;
 import com.onlyrooms.common.exception.PhoneAlreadyRegisteredException;
 import com.onlyrooms.common.exception.AdminRegistrationNotAllowedException;
 
+import com.onlyrooms.auth.host.HostIdentityPolicy;
 import com.onlyrooms.user.dto.UserRegistrationRequest;
 import com.onlyrooms.user.dto.UserResponse;
 import com.onlyrooms.user.entity.User;
@@ -50,7 +51,7 @@ public class UserService {
                 user.isEmailVerified(),
                 user.isPhoneVerified(),
                 user.getCreatedAt()
-        );
+        ).withHostIdentity(user.getHostAuthMode(), HostIdentityPolicy.ready(user));
     }
 
     public UserResponse registerUser(UserRegistrationRequest request) {
@@ -137,7 +138,8 @@ public class UserService {
                     ? ""
                     : ex.getMessage().toLowerCase(Locale.ROOT);
 
-            if (errorMessage.contains("uk_users_email")
+            if (errorMessage.contains("uq_users_email_present")
+                    || errorMessage.contains("uk_users_email")
                     || errorMessage.contains("email_1")) {
 
                 throw new EmailAlreadyRegisteredException(
@@ -145,7 +147,8 @@ public class UserService {
                 );
             }
 
-            if (errorMessage.contains("uk_users_phone")
+            if (errorMessage.contains("uq_users_phone_present")
+                    || errorMessage.contains("uk_users_phone")
                     || errorMessage.contains("phone_1")) {
 
                 throw new PhoneAlreadyRegisteredException(

@@ -4,6 +4,7 @@ import com.onlyrooms.property.entity.Property;
 import com.onlyrooms.property.entity.PropertyVerificationStatus;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,4 +21,28 @@ public interface PropertyRepository extends MongoRepository<Property, String> {
     List<Property> findByVerificationStatusOrderByCreatedAtAsc(
             PropertyVerificationStatus verificationStatus
     );
+
+    List<Property> findByVerificationStatusOrderByCreatedAtDesc(
+            PropertyVerificationStatus verificationStatus
+    );
+
+    // Admin catalogue: verified non-archived properties
+    // and all suspended properties requiring admin management.
+    @Query(
+            value = """
+                    {
+                        '$or': [
+                            {
+                                'verificationStatus': 'VERIFIED',
+                                'archived': { '$ne': true }
+                            },
+                            {
+                                'adminSuspended': true
+                            }
+                        ]
+                    }
+                    """,
+            sort = "{ 'createdAt': -1 }"
+    )
+    List<Property> findAdminHostedProperties();
 }

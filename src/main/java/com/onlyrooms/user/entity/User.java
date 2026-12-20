@@ -1,5 +1,6 @@
 package com.onlyrooms.user.entity;
 
+import com.onlyrooms.auth.host.HostAuthMode;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -14,13 +15,28 @@ public class User {
 
     private String fullName;
 
-    @Indexed(unique = true)
+    @Indexed(unique = true, name = "uq_users_email_present", partialFilter = "{'email': {'$type': 'string'}}")
     private String email;
 
-    @Indexed(unique = true)
+    @Indexed(unique = true, name = "uq_users_phone_present", partialFilter = "{'phone': {'$type': 'string'}}")
     private String phone;
 
+    private HostAuthMode hostAuthMode;
+
+    @Indexed(unique = true, name = "uq_users_google_subject_present", partialFilter = "{'googleSubject': {'$type': 'string'}}")
+    private String googleSubject;
+
     private String password;
+    private boolean customerDemoPhone;
+    private String customerContactEmail;
+    private boolean customerWhatsAppOptIn;
+
+    public boolean isCustomerDemoPhone() { return customerDemoPhone; }
+    public void setCustomerDemoPhone(boolean value) { customerDemoPhone = value; }
+    public String getCustomerContactEmail() { return customerContactEmail; }
+    public void setCustomerContactEmail(String value) { customerContactEmail = value; }
+    public boolean isCustomerWhatsAppOptIn() { return customerWhatsAppOptIn; }
+    public void setCustomerWhatsAppOptIn(boolean value) { customerWhatsAppOptIn = value; }
 
     private UserRole role;
 
@@ -77,6 +93,11 @@ public class User {
     public void setPhone(String phone) {
         this.phone = phone;
     }
+
+    public HostAuthMode getHostAuthMode() { return hostAuthMode; }
+    public void setHostAuthMode(HostAuthMode value) { hostAuthMode = value; }
+    public String getGoogleSubject() { return googleSubject; }
+    public void setGoogleSubject(String value) { googleSubject = value; }
 
     public String getPassword() {
         return password;

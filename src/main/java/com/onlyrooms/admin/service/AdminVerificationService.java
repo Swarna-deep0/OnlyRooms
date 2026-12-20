@@ -9,6 +9,7 @@ import com.onlyrooms.document.repository.TenantDocumentRepository;
 import com.onlyrooms.landlord.entity.LandlordProfile;
 import com.onlyrooms.landlord.entity.LandlordVerificationStatus;
 import com.onlyrooms.landlord.repository.LandlordProfileRepository;
+import com.onlyrooms.landlord.service.LandlordProfileWriter;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -35,15 +36,18 @@ public class AdminVerificationService {
     private final TenantDocumentRepository documentRepository;
     private final LandlordProfileRepository landlordProfileRepository;
     private final Path uploadDirectory;
+    private final LandlordProfileWriter profileWriter;
 
     public AdminVerificationService(
             TenantDocumentRepository documentRepository,
             LandlordProfileRepository landlordProfileRepository,
             @Value("${georent.document.upload-dir:./georent-uploads}")
-            String uploadDirectory) {
+            String uploadDirectory,
+            LandlordProfileWriter profileWriter) {
 
         this.documentRepository = documentRepository;
         this.landlordProfileRepository = landlordProfileRepository;
+        this.profileWriter = profileWriter;
         this.uploadDirectory = Paths.get(uploadDirectory)
                 .toAbsolutePath()
                 .normalize();
@@ -184,7 +188,7 @@ public class AdminVerificationService {
                 .orElse(null);
 
         // Document may belong to a tenant rather than a landlord
-        if (profile == null) {
+        if (profile == null || profile.getHostApplication() != null) {
             return;
         }
 
@@ -214,7 +218,7 @@ public class AdminVerificationService {
         }
 
         profile.setUpdatedAt(LocalDateTime.now());
-        landlordProfileRepository.save(profile);
+        profileWriter.synchronizeDocumentVerification(profile);
     }
 
     // ==========================================
