@@ -1,0 +1,825 @@
+
+/* OnlyRooms landlord location management */
+
+.property-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    min-width: 48px;
+}
+
+.property-location-action {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid #cbd8cf;
+    border-radius: 9px;
+    background: #fff;
+    color: #15803d;
+}
+
+.property-location-action svg {
+    width: 22px;
+    height: 22px;
+}
+
+.property-location-action:hover:not(:disabled) {
+    background: #eaf5ed;
+    color: #166534;
+}
+
+.property-location-action:focus-visible {
+    outline: 3px solid #86d5a4;
+    outline-offset: 2px;
+}
+
+.location-current {
+    margin: 18px 0;
+    padding: 18px;
+    border: 1px solid #cbd8cf;
+    border-radius: 12px;
+    background: #f4f8f5;
+    scroll-margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+.current-location-verified {
+    color: #15803d;
+}
+
+.current-location-pending {
+    color: #925b16;
+}
+
+.location-current p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.location-workspace {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.45fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    margin: 18px 0;
+}
+
+.location-map-column,
+.location-preview {
+    min-width: 0;
+}
+
+.location-preview {
+    padding: 18px;
+    border: 1px solid #dfe7e1;
+    border-radius: 12px;
+    background: #f8faf8;
+}
+
+.location-preview h3 {
+    margin: 0 0 8px;
+}
+
+.location-preview input[readonly] {
+    color: #344239;
+    background: #edf1ee;
+    cursor: default;
+}
+
+.location-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.location-search-row input {
+    width: 100%;
+    min-width: 0;
+}
+
+.location-search-results {
+    display: grid;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.location-search-results button {
+    text-align: left;
+    background: #f1f7f3;
+    color: #196b3d;
+    border: 1px solid #dce5de;
+}
+
+.landlord-location-map {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    min-height: 280px;
+    margin-top: 10px;
+    overflow: hidden;
+    border: 1px solid #d6e0d9;
+    border-radius: 12px;
+    background: #e9eeea;
+}
+
+.landlord-location-map .maplibregl-ctrl button {
+    min-height: 0;
+    padding: 0;
+}
+
+.location-map-status {
+    font-size: 13px;
+    color: #58665e;
+    line-height: 1.5;
+}
+
+.location-map-actions,
+.location-map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.location-map-legend {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.location-legend-current {
+    color: #15803d;
+}
+
+.location-legend-proposed {
+    color: #b45309;
+}
+
+.location-secondary {
+    border: 1px solid #cbd8cf;
+    background: #fff;
+    color: #196b3d;
+}
+
+.location-secondary:hover:not(:disabled) {
+    background: #edf7f0;
+    color: #196b3d;
+}
+
+.location-reason {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+#locationSubmit {
+    min-height: 44px;
+}
+
+@media (max-width: 1000px) {
+
+    .location-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .landlord-location-map {
+        height: 330px;
+    }
+
+    .location-preview {
+        padding: 12px;
+    }
+
+    .location-preview .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .location-map-actions button {
+        flex: 1 1 130px;
+    }
+
+    #locationSubmit,
+    #openLocationPicker {
+        width: 100%;
+    }
+}
+
+
+/* Stable read-only location banner */
+
+#locationForm [hidden] {
+    display: none !important;
+}
+
+#locationMapWorkspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+}
+
+#locationMapWorkspace.is-editing {
+    grid-template-columns:
+        minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+#landlordLocationMap {
+    width: 100%;
+    height: clamp(220px, 25vw, 340px);
+    min-height: 220px;
+    border-radius: 28px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.is-editing #landlordLocationMap {
+    height: 400px;
+}
+
+.location-request-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+#openLocationPicker,
+#locationCancelEdit {
+    min-height: 44px;
+    border-radius: 10px;
+}
+
+#locationCurrentBadge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+}
+
+#locationCurrentBadge.current-location-verified {
+    background: #e4f3e9;
+    color: #166534;
+}
+
+@media (max-width: 1000px) {
+
+    #locationMapWorkspace.is-editing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    #landlordLocationMap {
+        height: 250px;
+        border-radius: 20px;
+    }
+
+    .is-editing #landlordLocationMap {
+        height: 320px;
+    }
+
+    .location-request-actions button {
+        width: 100%;
+    }
+}
+
+
+/* Compact and stable property map */
+
+.compact-location-map {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 32px;
+    isolation: isolate;
+}
+
+#landlordLocationMap,
+.is-editing #landlordLocationMap {
+    height: clamp(210px, 22vw, 285px);
+    min-height: 210px;
+    margin: 0;
+    border-radius: 32px;
+}
+
+#locationMapWorkspace:not(.is-editing) {
+    max-width: 760px;
+}
+
+#locationMapWorkspace.is-editing {
+    grid-template-columns:
+        minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.map-location-controls {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.map-location-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 10px;
+    background: #fff;
+    color: #15803d;
+    border: 1px solid #d7e1da;
+    border-radius: 11px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.10);
+}
+
+.map-location-controls button:hover:not(:disabled) {
+    background: #eaf5ed;
+    color: #166534;
+}
+
+.map-location-controls svg {
+    width: 22px;
+    height: 22px;
+}
+
+.compact-map-credit {
+    position: absolute;
+    left: 20px;
+    bottom: 8px;
+    z-index: 3;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.94);
+    color: #475569;
+    font-size: 10px;
+    text-decoration: none;
+}
+
+.location-request-actions,
+.location-submit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.location-submit-actions button,
+.location-request-actions button {
+    min-height: 44px;
+    margin: 0;
+    border-radius: 10px;
+}
+
+.location-map-legend {
+    gap: 14px;
+    font-size: 11px;
+}
+
+#locationEditingHint {
+    font-size: 12px;
+}
+
+#locationForm [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 1000px) {
+
+    #locationMapWorkspace.is-editing {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .compact-location-map,
+    #landlordLocationMap {
+        border-radius: 26px;
+    }
+
+    #landlordLocationMap,
+    .is-editing #landlordLocationMap {
+        height: clamp(210px, 60vw, 260px);
+    }
+
+    .location-submit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .location-submit-actions button,
+    .location-request-actions button {
+        width: 100%;
+    }
+
+    .map-location-controls {
+        top: 12px;
+        left: 12px;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE LOCATION SIDE PANEL
+   ========================================== */
+
+#locationMapWorkspace,
+#locationMapWorkspace:not(.is-editing),
+#locationMapWorkspace.is-editing {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+#locationMapWorkspace .location-map-column {
+    width: 100%;
+    min-width: 0;
+}
+
+#locationMapWorkspace #locationPickerContext {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #d4e3d8;
+    border-radius: 18px;
+    background: #f1f8f3;
+    box-sizing: border-box;
+}
+
+#locationCurrentBadge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+#locationCurrentAddress {
+    margin: 16px 0 12px;
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#locationCurrentCoordinates {
+    padding: 12px 0;
+    border-top: 1px solid #dce8df;
+    border-bottom: 1px solid #dce8df;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#locationPickerRestriction {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#locationMapWorkspace .location-preview {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    border-radius: 18px;
+}
+
+/* Switch between current and proposed details
+   using the existing local editing state. */
+
+#locationMapWorkspace.is-editing
+#locationPickerContext {
+    display: none !important;
+}
+
+#locationMapWorkspace:not(.is-editing)
+#locationProposedPreview {
+    display: none !important;
+}
+
+#locationMapWorkspace[hidden],
+#locationMapWorkspace [hidden] {
+    display: none !important;
+}
+
+#landlordLocationMap,
+.is-editing #landlordLocationMap {
+    height: clamp(220px, 23vw, 300px);
+    min-height: 220px;
+    border-radius: 32px;
+}
+
+.compact-location-map {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 32px;
+}
+
+.location-request-actions,
+.location-submit-actions {
+    width: 100%;
+    margin-top: 16px;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+/* Tablet and smaller laptop windows */
+
+@media (max-width: 1000px) {
+
+    #locationMapWorkspace,
+    #locationMapWorkspace:not(.is-editing),
+    #locationMapWorkspace.is-editing {
+        grid-template-columns:
+            minmax(0, 1fr) minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    #locationMapWorkspace #locationPickerContext,
+    #locationMapWorkspace .location-preview {
+        padding: 15px;
+    }
+
+    #locationMapWorkspace .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Mobile layout */
+
+@media (max-width: 760px) {
+
+    #locationMapWorkspace,
+    #locationMapWorkspace:not(.is-editing),
+    #locationMapWorkspace.is-editing {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    #landlordLocationMap,
+    .is-editing #landlordLocationMap {
+        height: clamp(210px, 60vw, 280px);
+        border-radius: 26px;
+    }
+
+    .compact-location-map {
+        border-radius: 26px;
+    }
+
+    #locationMapWorkspace #locationPickerContext,
+    #locationMapWorkspace .location-preview {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .location-request-actions button,
+    .location-submit-actions button {
+        width: 100%;
+    }
+
+    .location-submit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+
+/* ONLYROOMS CLEAN INTERFACE COPY */
+
+#locationStatus:empty,
+#locationMapStatus:empty,
+#locationPickerRestriction:empty {
+    display: none;
+}
+
+#locationMapWorkspace
+#locationPickerRestriction:empty {
+    display: none;
+}
+
+
+/* ONLYROOMS FINAL LOCATION COMPONENT */
+
+#locationMapWorkspace,
+#locationMapWorkspace:not(.is-editing),
+#locationMapWorkspace.is-editing {
+    width: 100%;
+    max-width: none;
+    grid-template-columns:
+        minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    margin: 12px 0;
+}
+
+#locationMapWorkspace > *,
+.location-map-column,
+.location-preview {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.compact-location-map {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 28px;
+    isolation: isolate;
+}
+
+#landlordLocationMap,
+.is-editing #landlordLocationMap {
+    height: clamp(220px, 24vw, 310px);
+    min-height: 220px;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    border-radius: 28px;
+    box-sizing: border-box;
+}
+
+.map-location-controls {
+    top: 12px;
+    left: 12px;
+    gap: 0;
+}
+
+.map-location-controls button {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #15803d;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+#locationUseDevice[aria-busy="true"] {
+    cursor: wait;
+}
+
+#locationUseDevice[aria-busy="true"] svg {
+    opacity: .25;
+}
+
+#locationUseDevice[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 2px solid #d8e4db;
+    border-top-color: #15803d;
+    border-radius: 50%;
+    animation: location-detect-spin .8s linear infinite;
+}
+
+@keyframes location-detect-spin {
+    to { transform: rotate(360deg); }
+}
+
+#locationMapWorkspace .location-preview,
+#locationMapWorkspace #locationPickerContext {
+    margin: 0;
+    padding: 15px;
+    border-radius: 16px;
+}
+
+#locationProposedPreview .form-grid {
+    gap: 10px;
+}
+
+#locationProposedPreview input {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+#locationProposedPreview input:not([readonly]) {
+    background: #ffffff;
+    cursor: text;
+}
+
+#locationProposedPreview input[readonly] {
+    background: #edf1ee;
+}
+
+#locationProposedPreview input:focus-visible,
+.map-location-controls button:focus-visible {
+    outline: 2px solid #23834d;
+    outline-offset: -2px;
+}
+
+.location-search-row {
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.location-search-row input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.location-map-legend {
+    margin-top: 8px;
+    gap: 10px;
+}
+
+#locationMapStatus {
+    margin: 6px 0 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.location-reason {
+    margin: 12px 0;
+}
+
+.location-reason textarea {
+    min-height: 76px;
+    height: 76px;
+    width: 100%;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.location-request-actions,
+.location-submit-actions {
+    margin: 10px 0;
+    gap: 8px;
+}
+
+#locationForm [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+
+    #locationMapWorkspace,
+    #locationMapWorkspace:not(.is-editing),
+    #locationMapWorkspace.is-editing {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    #landlordLocationMap,
+    .is-editing #landlordLocationMap {
+        height: clamp(210px, 60vw, 275px);
+        border-radius: 24px;
+    }
+
+    .compact-location-map {
+        border-radius: 24px;
+    }
+
+    #locationProposedPreview .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #locationSubmitActions {
+        align-items: stretch;
+    }
+
+    #locationSubmitActions button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #locationUseDevice[aria-busy="true"]::after {
+        animation: none;
+    }
+}

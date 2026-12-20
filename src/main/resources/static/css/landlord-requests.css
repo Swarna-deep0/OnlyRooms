@@ -1,0 +1,168 @@
+/* Landlord navigation and booking requests only. */
+.header #hostNavigation { margin-left: 0; }
+.header #managementMenu { margin-left: auto; }
+.header #hostNavigation:not([hidden]) + #managementMenu { margin-left: auto; }
+.header #logout { margin-left: 0; }
+.header #managementMenu .management-dropdown { width: min(280px, calc(100vw - 32px)); }
+#managementMenu .management-dropdown > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    color: #205b36;
+    font-weight: 600;
+    text-decoration: none;
+}
+#managementMenu .management-dropdown > a:hover,
+#managementMenu .management-dropdown > a[aria-current="page"] { background: #eaf5ed; }
+.host-request-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 2px 7px;
+    margin-left: 7px;
+    border-radius: 8px;
+    background: #e3f1e7;
+    color: #19663a;
+    font-size: 12px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+.host-request-count[data-stale="true"] { color: #6a572b; background: #fbf1d9; }
+.host-view-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.host-view-heading h1 { margin: 0; font-size: clamp(23px, 3vw, 28px); }
+.host-request-status { margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+.host-request-status:empty { display: none; }
+.host-request-status.error, .host-request-error { color: #a02727; }
+.host-requests-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+.host-request-main, .host-request-side { min-width: 0; }
+.host-radar-area { display: grid; justify-items: center; gap: 14px; padding: 2px 0 20px; }
+.host-radar-area p { margin: 0; text-align: center; }
+.host-radar {
+    position: relative;
+    width: clamp(144px, 19vw, 230px);
+    max-width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid #accfb8;
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(circle, transparent 26%, #d3e6d9 27%, transparent 28%,
+        transparent 52%, #d3e6d9 53%, transparent 54%, transparent 77%, #d3e6d9 78%, transparent 79%), #f4faf5;
+}
+.host-radar::before, .host-radar::after {
+    content: "";
+    position: absolute;
+    background: #d3e6d9;
+    z-index: 0;
+}
+.host-radar::before { top: 50%; left: 0; right: 0; height: 1px; }
+.host-radar::after { left: 50%; top: 0; bottom: 0; width: 1px; }
+.host-radar-sweep {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, transparent 0deg 275deg, #23834d08 280deg, #23834d4d 358deg, #23834d80 360deg);
+    animation: host-request-scan 5s linear infinite;
+    transform-origin: 50% 50%;
+}
+.host-radar-center {
+    position: absolute;
+    top: calc(50% - 5px);
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 5px #23834d14;
+}
+@keyframes host-request-scan { to { transform: rotate(360deg); } }
+.host-requests-view[data-paused="true"] .host-radar-sweep { animation-play-state: paused; }
+.host-request-detail { padding-top: 20px; border-top: 1px solid var(--border); min-width: 0; }
+.host-request-detail-heading, .host-request-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.host-request-detail-heading h2 { margin: 0 0 16px; font-size: 19px; min-width: 0; overflow-wrap: anywhere; }
+.host-request-fields { display: grid; grid-template-columns: minmax(70px, auto) minmax(0, 1fr); gap: 9px 18px; margin: 0 0 16px; font-size: 14px; }
+.host-request-fields dt { color: var(--muted); }
+.host-request-fields dd { margin: 0; overflow-wrap: anywhere; }
+.host-request-note { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.host-request-history { font-size: 14px; margin: 16px 0; }
+.host-request-history summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+.host-request-history p { margin: 8px 0; }
+.host-request-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.host-request-actions > p { width: 100%; margin-bottom: 0; font-size: 14px; }
+button.host-request-cancel { background: #fff6f5; border-color: #e9c8c4; color: #9c2822; }
+button.host-request-cancel:hover:not(:disabled) { background: #fae8e5; }
+.host-request-list { display: grid; gap: 10px; min-width: 0; }
+button.host-request-row {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #202a24;
+    text-align: left;
+    min-width: 0;
+}
+button.host-request-row:hover:not(:disabled) { background: #f6faf7; border-color: #87b79a; }
+button.host-request-row[aria-pressed="true"] { background: #edf7f0; border-color: #23834d; box-shadow: inset 3px 0 #23834d; }
+.host-request-property { font-size: 14px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+.host-request-customer, .host-request-date { font-size: 13px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.host-request-badge { flex: 0 0 auto; padding: 4px 7px; font-size: 11px; line-height: 1.3; background: #e5f2e9; color: #21623c; border-radius: 6px; font-weight: 650; }
+.host-request-badge[data-status="CANCELLED"] { color: #6c7370; background: #eef0ee; }
+.host-request-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.host-request-pagination button { padding: 8px 11px; font-size: 13px; }
+.host-request-pagination span { font-size: 12px; }
+.host-summary-view, .host-terms-view { max-width: 960px; margin: 0 auto; }
+.host-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.host-summary-grid > button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 20px; border: 1px solid var(--border); color: #205b36; background: #f8fbf9; text-align: left; }
+.host-summary-grid > button:hover:not(:disabled) { background: #eaf5ed; border-color: #87b79a; }
+.host-summary-grid strong, .host-incoming-summary strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.host-summary-grid span { overflow-wrap: anywhere; }
+.host-incoming-summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; margin-top: 14px; border: 1px solid var(--border); border-radius: 9px; color: #205b36; text-decoration: none; font-weight: 600; }
+.host-incoming-summary:hover { background: #f0f8f3; }
+.host-terms-view h2 { margin: 24px 0 8px; }
+.host-terms-view p { color: var(--muted); line-height: 1.65; }
+.host-property-connection { display: flex; justify-content: flex-end; margin-bottom: 10px; min-height: 16px; }
+.catalogue-heading #dashboardTitle { margin: 0 0 6px; font-size: 22px; }
+@media (max-width: 900px) {
+    .header { position: relative; }
+    .header #hostNavigation { order: 4; width: 100%; }
+    .header #hostNavigation a { flex: 1 1 0; }
+    .header #managementMenu { position: static; }
+    .header #managementMenu .management-dropdown { right: 16px; top: calc(100% + 4px); }
+    .host-requests-grid { grid-template-columns: minmax(0, 1fr); }
+    .host-request-side { grid-row: 1; }
+    .host-request-list { max-height: 320px; overflow: auto; padding: 2px; }
+    .host-radar { width: 170px; }
+    .host-radar-area { padding-bottom: 16px; }
+}
+@media (max-width: 480px) {
+    .header { gap: 10px; }
+    .header .brand { font-size: 23px; }
+    .header #logout { padding: 8px 12px; }
+    .header #hostNavigation a { min-width: 0; padding: 9px 7px; font-size: 13px; }
+    .host-request-count { margin-left: 5px; }
+    .host-requests-view .panel, .host-summary-view, .host-terms-view { padding: 17px; }
+    .host-requests-grid { gap: 14px; }
+    .host-summary-grid { grid-template-columns: minmax(0, 1fr); }
+    .host-request-fields { column-gap: 12px; font-size: 13px; }
+    .host-request-detail-heading { flex-wrap: wrap; }
+    .host-request-actions > button { flex: 1 1 135px; }
+}
+@media (prefers-reduced-motion: reduce) { .host-radar-sweep { animation: none; } }

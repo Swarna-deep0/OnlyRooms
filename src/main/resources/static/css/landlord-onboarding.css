@@ -1,0 +1,315 @@
+/* Landlord-only onboarding. Customer layout and map styles are unchanged. */
+.host-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+    min-width: 0;
+}
+.host-navigation a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 9px 12px;
+    color: var(--green-dark);
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+.host-navigation a:hover,
+.host-navigation a[aria-current="page"] { background: #eaf5ed; }
+#hostNavigation:not([hidden]) + .management-menu { margin-left: 0; }
+
+#loginView.login-panel {
+    width: min(100%, 480px);
+    max-width: 480px;
+    margin: clamp(20px, 6vh, 64px) auto;
+    padding: clamp(20px, 4vw, 32px);
+}
+#hostAuthTitle { font-size: clamp(24px, 3vw, 30px); line-height: 1.2; }
+.host-auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 5px;
+    margin: 22px 0;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #f4f8f5;
+}
+.host-auth-tabs a {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px;
+    border-radius: 7px;
+    color: var(--green-dark);
+    font-size: 14px;
+    font-weight: 650;
+    text-align: center;
+    text-decoration: none;
+}
+.host-auth-tabs a[aria-current="page"] {
+    background: #fff;
+    box-shadow: 0 1px 4px #172e1d16;
+    color: #202a24;
+}
+#loginView form { min-width: 0; }
+#loginView label { line-height: 1.4; }
+.host-auth-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+    text-align: center;
+}
+.host-auth-actions > button:not(.host-text-button) { width: min(100%, 280px); }
+.host-auth-actions a { overflow-wrap: anywhere; }
+button.host-text-button {
+    padding: 5px 8px;
+    min-height: 36px;
+    color: var(--green-dark);
+    background: transparent;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+button.host-text-button:hover:not(:disabled) { background: #eef6f0; }
+#loginMessage { margin-bottom: 0; text-align: center; overflow-wrap: anywhere; }
+#loginMessage.error,
+.host-workspace .message.error { color: #a52626; }
+
+.host-workspace {
+    width: min(100%, 860px);
+    margin: 0 auto 24px;
+}
+.host-workspace h1 { font-size: clamp(24px, 3vw, 30px); }
+.host-workspace h2 { font-size: 20px; }
+.host-workspace > :last-child { margin-bottom: 0; }
+.host-workspace-header,
+.host-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.host-workspace-header { margin-bottom: 20px; }
+.host-workspace-header h1 { margin: 0; }
+.host-form-actions { justify-content: flex-start; margin-top: 20px; }
+.host-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+.host-form-grid .wide { grid-column: 1 / -1; }
+.host-form-grid > *, .host-workspace form { min-width: 0; }
+.host-workspace textarea { min-height: 88px; resize: vertical; }
+.host-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+}
+.host-checkbox input { width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--green); }
+.host-application {
+    padding: 16px;
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f5faf6;
+}
+.host-application p { margin: 8px 0; }
+.host-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #2a613c;
+    background: #e4f2e8;
+}
+.host-status[data-status="PENDING"] { color: #805e0a; background: #fff2cd; }
+.host-status[data-status="REJECTED"] { color: #9e2727; background: #fbe9e9; }
+.host-workspace input[readonly] { background: #f4f7f5; color: #536159; }
+.host-workspace .host-inline-link { color: var(--green-dark); text-underline-offset: 3px; }
+.host-workspace .message { margin: 14px 0; }
+.host-workspace [aria-busy="true"] { cursor: progress; }
+
+@media (max-width: 900px) {
+    .host-navigation { order: 4; width: 100%; margin-left: 0; }
+    .host-navigation a { flex: 1 1 auto; padding-inline: 9px; }
+    #hostNavigation:not([hidden]) + .management-menu { margin-left: auto; }
+    .host-workspace { padding: 20px; }
+}
+@media (max-width: 520px) {
+    .host-form-grid { grid-template-columns: minmax(0, 1fr); }
+    .host-form-actions > button { flex: 1 1 160px; }
+    .host-workspace-header { align-items: flex-start; }
+    .host-auth-tabs a { font-size: 13px; padding-inline: 5px; }
+    #loginView.login-panel { margin-top: 20px; }
+}
+
+/* Passwordless landlord entry. No customer styles affected. */
+#hostQuickAuth { min-width: 0; }
+#hostQuickAuth[hidden], #hostQuickAuth [hidden] { display: none !important; }
+#hostQuickAuth .host-phone-field { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; min-width: 0; }
+#hostQuickAuth .host-phone-field span { flex: none; font-weight: 600; }
+#hostQuickAuth .host-phone-field input { flex: 1; min-width: 0; border: 0; background: transparent; margin: 0; padding-inline: 0; min-height: 48px; font-size: 16px; }
+#hostQuickAuth .host-phone-field:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+#hostQuickAuth .host-full-action { width: 100%; margin-top: 12px; min-height: 44px; }
+.host-auth-note { color: var(--muted); font-size: 12px; text-align: center; margin: 10px 0; overflow-wrap: anywhere; }
+.host-auth-note:empty { display: none; }
+.host-auth-divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 20px 0; }
+.host-auth-divider::before, .host-auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+/* Reserve the official GIS large-button space before any SDK markup arrives.
+   Never let third-party SVGs/iframes determine the auth card height. */
+#hostGoogleSlot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 400px;
+    height: 48px;
+    min-height: 48px;
+    margin: 0 auto;
+    min-width: 0;
+    overflow: hidden;
+    contain: layout paint;
+    isolation: isolate;
+    border-radius: 8px;
+}
+#hostGoogleButton {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+#hostGoogleButton .host-google-render-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+}
+#hostGoogleSlot[data-state="ready"] #hostGoogleButton {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 140ms ease-out;
+}
+#hostGoogleSlot[data-state="ready"] #hostGoogleButton.host-google-busy {
+    pointer-events: none;
+    opacity: .65;
+}
+#hostGoogleSlot .host-google-status {
+    position: absolute;
+    inset: 3px 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 0 8px;
+    min-width: 0;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #f7f9f7;
+    font-size: 13px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+#hostGoogleSlot[data-state="ready"] .host-google-status { display: none; }
+#hostGoogleSlot[data-state="unavailable"] .host-google-status { color: #a52626; }
+/* Preserve accessible error text without covering the retry button. */
+#hostGoogleSlot[data-state="error"] .host-google-status {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+}
+#hostGoogleSlot .host-google-retry {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid #e8c4c4;
+    border-radius: 7px;
+    background: #fff7f7;
+    color: #a52626;
+    font-size: 13px;
+}
+#hostGoogleSlot .host-google-retry:hover:not(:disabled) { background: #fbeaea; }
+.host-google-error-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 18px;
+    height: 18px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-weight: 700;
+}
+#hostQuickAuth #hostQuickStatus.error { color: #a52626; }
+@media (prefers-reduced-motion: reduce) {
+    #hostGoogleSlot[data-state="ready"] #hostGoogleButton { transition: none; }
+}
+.host-quick-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#hostQuickAuth input:focus-visible, #hostQuickAuth button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (max-width: 420px) { #loginView.login-panel { padding: 18px; } .host-quick-links { justify-content: center; } }
+
+/* Compact landlord authentication; no customer selectors. */
+#loginView .host-auth-tabs[hidden] { display: none !important; }
+#loginView .host-auth-actions { gap: 8px; margin-top: 18px; }
+#loginView #loginButton,
+#loginView #hostRegisterSubmit { width: 100%; min-height: 44px; }
+/* The same return action, placed beside the current authentication subtitle. */
+#loginView .host-auth-intro-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    margin: 0 0 14px;
+}
+#loginView .host-auth-intro-row #hostAuthIntro {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+#loginView .host-auth-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #f4f8f5;
+    color: var(--green-dark);
+}
+#loginView .host-auth-back:hover:not(:disabled) { background: #eaf5ed; }
+#loginView .host-auth-back svg { width: 20px; height: 20px; pointer-events: none; }
+#loginView .host-auth-back[hidden] { display: none !important; }
+#loginView #loginMessage:empty { display: none; }
+#loginView #hostVerifySection { min-width: 0; }
+#loginView #hostVerifySection .host-text-button { min-height: 44px; }

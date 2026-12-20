@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js https://accounts.google.com/gsi/client;
+    style-src 'self' https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css https://accounts.google.com/gsi/style;
+    connect-src 'self' https://accounts.google.com/gsi/ https://photon.komoot.io https://basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com https://tiles-a.basemaps.cartocdn.com https://tiles-b.basemaps.cartocdn.com https://tiles-c.basemaps.cartocdn.com https://tiles-d.basemaps.cartocdn.com;
+    frame-src https://accounts.google.com/gsi/; worker-src 'self' blob:;
+    img-src 'self' https: data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
+    <title>OnlyRooms | Landlord Dashboard</title>
+    <link rel="stylesheet" href="/css/landlord.css?v=landlord-requests-1">
+    <script defer src="/js/landlord-state.js"></script>
+    <script defer src="/js/landlord-onboarding-core.js?v=landlord-requests-1"></script>
+    <script defer src="/js/landlord-quick-auth.js?v=stable-gis-1"></script>
+    <script defer src="/js/landlord-onboarding.js?v=landlord-requests-1"></script>
+    <script defer src="/js/landlord-location.js"></script>
+    <script defer src="/js/landlord-requests.js?v=1"></script>
+    <script defer src="/js/landlord-session-history.js?v=1"></script>
+    <script defer src="/js/landlord.js?v=landlord-requests-1"></script>
+    <link rel="stylesheet" href="/css/forgot-password.css">
+    <link rel="stylesheet" href="/css/landlord-location.css">
+    <link rel="stylesheet" href="/css/landlord-onboarding.css?v=email-modes-2">
+    <link rel="stylesheet" href="/css/landlord-requests.css?v=1">
+</head>
+<body>
+
+<header class="header">
+    <a class="brand" href="/dashboard" data-host-route="home">OnlyRooms</a>
+    <nav id="hostNavigation" class="host-navigation" aria-label="Host dashboard" hidden>
+        <a href="/dashboard" data-host-route="home">Customer Request
+            <span id="incomingRequestBadge" class="host-request-count" aria-label="Incoming requests not loaded" aria-live="polite">—</span>
+        </a>
+        <a id="myPropertiesLink" href="/dashboard/properties" data-host-route="properties">My Properties</a>
+    </nav>
+    <details id="managementMenu" class="management-menu" hidden>
+
+        <summary aria-label="Dashboard menu">
+            <svg width="22" height="22"
+                 viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <circle cx="12" cy="5" r="1.8" fill="currentColor"/>
+                <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+                <circle cx="12" cy="19" r="1.8" fill="currentColor"/>
+            </svg>
+        </summary>
+
+        <div class="management-dropdown">
+            <a href="/dashboard/summary" data-host-route="overview">Dashboard</a>
+            <a href="/dashboard/terms" data-host-route="terms">Terms &amp; Conditions</a>
+            <a href="/dashboard/profile" data-host-route="profile">Account</a>
+            <a href="/dashboard/properties/new" data-host-route="create">Add Property</a>
+        </div>
+
+    </details>
+
+    <button id="logout" type="button" class="secondary" hidden>
+        Sign out
+    </button>
+</header>
+
+<main class="container">
+
+    <section id="loginView" class="panel login-panel" aria-labelledby="hostAuthTitle">
+        <h1 id="hostAuthTitle">Manage your properties</h1>
+        <div class="host-auth-intro-row">
+            <button id="hostReturnQuick" class="host-auth-back" type="button"
+                    aria-label="Back to sign-in options" title="Back to sign-in options" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <button id="hostRegisterReturnQuick" class="host-auth-back" type="button"
+                    aria-label="Back to registration options" title="Back to registration options" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <p id="hostAuthIntro" class="muted">Sign in using your landlord account.</p>
+        </div>
+
+        <nav id="hostAuthTabs" class="host-auth-tabs" aria-label="Landlord account access">
+            <a id="hostSignInTab" href="/dashboard/sign-in"
+               data-host-route="signin" aria-current="page">Sign in</a>
+            <a id="hostRegisterTab" href="/dashboard/register"
+               data-host-route="register">Register as a Host</a>
+        </nav>
+
+        <section id="hostQuickAuth" hidden aria-label="Host registration and sign-in">
+            <form id="hostPhoneForm">
+                <label for="hostPhoneInput">Mobile number</label>
+                <div class="host-phone-field">
+                    <span aria-hidden="true">+91</span>
+                    <input id="hostPhoneInput" name="phone" type="tel" inputmode="numeric"
+                           autocomplete="tel-national" placeholder="10-digit mobile number"
+                           pattern="[0-9]{10}" maxlength="10" required disabled>
+                </div>
+                <button id="hostPhoneSend" type="submit" class="host-full-action" disabled>Continue with OTP</button>
+            </form>
+            <form id="hostPhoneCodeForm" hidden>
+                <p id="hostPhoneDestination" class="muted"></p>
+                <label for="hostPhoneCode">Verification code</label>
+                <input id="hostPhoneCode" type="text" inputmode="numeric" autocomplete="one-time-code"
+                       maxlength="6" pattern="[0-9]{6}" required>
+                <button id="hostPhoneVerify" class="host-full-action" type="submit">Verify and continue</button>
+                <div class="host-quick-links">
+                    <button id="hostPhoneResend" class="host-text-button" type="button">Resend code</button>
+                    <button id="hostPhoneChange" class="host-text-button" type="button">Change number</button>
+                </div>
+            </form>
+            <p id="hostQuickStatus" class="host-auth-note" role="status"></p>
+            <div class="host-auth-divider"><span>or</span></div>
+            <div id="hostGoogleSlot" class="host-google-slot" data-state="loading" aria-busy="true">
+                <div id="hostGoogleButton" class="host-google-button" inert aria-hidden="true"></div>
+                <p id="hostGoogleStatus" class="host-google-status" role="status">Loading Google sign-in…</p>
+                <button id="hostGoogleRetry" class="host-google-retry" type="button"
+                        aria-describedby="hostGoogleStatus" hidden>
+                    <span class="host-google-error-icon" aria-hidden="true">!</span>
+                    Retry Google sign-in
+                </button>
+            </div>
+            <button id="hostUseLegacy" class="host-text-button host-full-action" type="button">Sign in with email and password</button>
+        </section>
+
+        <form id="loginForm" hidden>
+            <label>Email address
+                <input id="email" type="email"
+                       autocomplete="username" required>
+            </label>
+
+            <label>Password
+                <input id="password" type="password"
+                       autocomplete="current-password" required>
+            </label>
+
+            <div class="host-auth-actions">
+                <button id="loginButton" type="submit">Sign in</button>
+                <a class="or-recovery-link" href="/forgot-password.html?from=landlord">Forgot password?</a>
+            </div>
+        </form>
+
+        <form id="hostRegisterForm" hidden>
+            <label>Full name
+                <input name="fullName" autocomplete="name" minlength="3" maxlength="100" required>
+            </label>
+            <label>Email address
+                <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label>Phone number
+                <input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+                       pattern="[0-9]{10}" maxlength="10" placeholder="10-digit phone number" required>
+            </label>
+            <label>Password
+                <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            </label>
+            <label>Confirm password
+                <input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+            </label>
+            <div class="host-auth-actions">
+                <button id="hostRegisterSubmit" type="submit">Create account</button>
+            </div>
+        </form>
+
+        <section id="hostVerifySection" aria-labelledby="hostVerifyTitle" hidden>
+            <h2 id="hostVerifyTitle">Verify your account</h2>
+            <div id="hostVerifyCodeSection" hidden>
+                <p id="hostVerifyDestination" class="muted"></p>
+                <form id="hostVerifyCodeForm">
+                    <label>Verification code
+                        <input name="otp" inputmode="numeric" autocomplete="one-time-code"
+                               pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+                    </label>
+                    <div class="host-auth-actions">
+                        <button id="hostVerifyCodeSubmit" type="submit">Verify code</button>
+                        <button id="hostVerifyResend" class="host-text-button" type="button">Send code</button>
+                        <button id="hostVerifyChange" class="host-text-button" type="button">Back to sign in</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <p id="loginMessage" class="message"
+           role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="hostWorkspace" class="panel host-workspace" tabindex="-1" hidden></section>
+
+    <section id="landlordRequestsView" class="host-requests-view" aria-labelledby="landlordRequestsTitle" tabindex="-1" hidden>
+        <div class="host-view-heading">
+            <h1 id="landlordRequestsTitle">Customer Request</h1>
+            <button id="requestsRefresh" class="secondary" type="button">Refresh</button>
+        </div>
+        <p id="requestsStatus" class="host-request-status" role="status" aria-live="polite"></p>
+        <div class="host-requests-grid">
+            <section class="panel host-request-main" aria-label="Selected request">
+                <div class="host-radar-area">
+                    <div class="host-radar" aria-hidden="true"><span class="host-radar-sweep"></span><span class="host-radar-center"></span></div>
+                    <p id="requestsRadarLabel" class="muted">Checking incoming requests…</p>
+                </div>
+                <div id="requestDetail" class="host-request-detail" tabindex="-1">
+                    <p class="muted">Select a request to view its details.</p>
+                </div>
+            </section>
+            <aside class="panel host-request-side" aria-labelledby="incomingRequestsTitle">
+                <h2 id="incomingRequestsTitle">Incoming requests</h2>
+                <div id="landlordRequestList" class="host-request-list"></div>
+                <p id="requestsEmpty" class="muted" hidden>No requests for your verified properties.</p>
+                <nav class="host-request-pagination" aria-label="Request pages">
+                    <button id="requestsPrevious" type="button" class="secondary" disabled>Previous</button>
+                    <span id="requestsPage" class="muted">Page 0 of 0</span>
+                    <button id="requestsNext" type="button" class="secondary" disabled>Next</button>
+                </nav>
+            </aside>
+        </div>
+    </section>
+
+    <section id="landlordSummaryView" class="panel host-summary-view" aria-labelledby="landlordSummaryTitle" tabindex="-1" hidden>
+        <div class="host-view-heading">
+            <h1 id="landlordSummaryTitle">Dashboard</h1>
+            <button id="summaryRefresh" class="secondary" type="button">Refresh</button>
+        </div>
+        <p id="summaryStatus" class="host-request-status" role="status" aria-live="polite"></p>
+        <div id="propertyFilterControls" class="host-summary-grid" aria-label="Property filters">
+            <button type="button" data-property-filter="verified" aria-pressed="true"><span>Verified properties</span><strong id="verifiedProperties">—</strong></button>
+            <button type="button" data-property-filter="all" aria-pressed="false"><span>Total properties</span><strong id="totalProperties">—</strong></button>
+            <button type="button" data-property-filter="pending" aria-pressed="false"><span>Pending review</span><strong id="pendingProperties">—</strong></button>
+            <button type="button" data-property-filter="archived" aria-pressed="false"><span>Archived properties</span><strong id="archivedProperties">—</strong></button>
+        </div>
+        <a class="host-incoming-summary" href="/dashboard" data-host-route="home"><span>Incoming requests</span><strong id="summaryIncomingRequests">—</strong></a>
+    </section>
+
+    <section id="landlordTermsView" class="panel host-terms-view" aria-labelledby="landlordTermsTitle" tabindex="-1" hidden>
+        <h1 id="landlordTermsTitle">Terms &amp; Conditions</h1>
+        <p>OnlyRooms is a portfolio demonstration for managing properties and booking requests.</p>
+        <h2>Property information</h2>
+        <p>Keep your listing details accurate. Property and location changes follow the existing administrator approval process.</p>
+        <h2>Availability and requests</h2>
+        <p>You control each eligible property's session. Booking requests do not guarantee accommodation. Contact the customer to agree on arrangements.</p>
+        <h2>Privacy</h2>
+        <p>Use customer request details only to respond to the request. Do not share them with others.</p>
+        <h2>Demo limits</h2>
+        <p>No payments are collected or processed. Verification in this demo does not establish identity or ownership.</p>
+    </section>
+
+    <section id="dashboard" hidden>
+
+        <div class="host-property-connection">
+            <span id="connectionStatus" class="muted"></span>
+        </div>
+
+        <p id="message" class="message"
+           role="status" aria-live="polite"></p>
+        <p id="hostActivationNotice" class="muted" role="status" hidden></p>
+
+        <div class="dashboard-grid">
+
+            <section class="panel catalogue-panel">
+
+                <div class="catalogue-heading">
+                    <div>
+                        <h1 id="dashboardTitle">My properties</h1>
+                        <p id="propertyCount" class="muted"></p>
+                    </div>
+
+                    <input id="propertySearch"
+                           type="search"
+                           placeholder="Search your properties"
+                           aria-label="Search your properties"
+                           autocomplete="off">
+                </div>
+
+                <div class="catalogue-filter-bar">
+                    <span id="filterDescription"></span>
+
+                    <button id="clearFilters"
+                            type="button"
+                            class="clear-filters"
+                            hidden>
+                        Clear filters
+                    </button>
+                </div>
+
+                <div id="propertyCatalogue"
+                     class="property-catalogue">
+                </div>
+
+                <p id="catalogueEmpty"
+                   class="muted"
+                   hidden>
+                    No matching properties found.
+                </p>
+
+            </section>
+
+            <section id="propertyPanel" class="panel" hidden>
+
+                <div class="property-heading">
+                    <div>
+                        <h2 id="propertyName"></h2>
+                        <p id="propertyAddress" class="muted"></p>
+                    </div>
+                    <button id="editPropertyButton" type="button" class="secondary" hidden>Edit details</button>
+                </div>
+
+                <div id="propertyFacts"
+                     class="property-facts"></div>
+
+                <div id="suspensionNotice"
+                     class="suspension-notice"
+                     role="status"
+                     hidden>
+
+                    <strong>Red Flagged — Suspended by Admin</strong>
+
+                    <p id="suspensionReason"></p>
+
+                    <p>
+                        This property cannot be made visible
+                        until an administrator restores it.
+                    </p>
+
+                </div>
+
+                <button id="endSuspendedSession"
+                        type="button"
+                        class="end-session-button"
+                        hidden>
+                    End existing Live Session
+                </button>
+
+                <div id="sessionStatus" class="session-status">
+                    Checking session state
+                </div>
+
+                <p id="verificationStatus" class="muted"></p>
+                <p id="visibilityStatus"
+                   class="visibility-status"
+                   aria-live="polite"></p>
+
+                <p id="activityStatus" class="muted"></p>
+
+                <div class="separator"></div>
+
+                <h2>Property location</h2>
+                <p id="locationStatus" class="muted"></p>
+
+                
+
+
+<form id="locationForm" hidden>
+
+
+
+    <p id="locationMapStatus"
+       class="location-map-status"
+       role="status"
+       aria-live="polite">
+        Select a proposed location.
+    </p>
+
+    <div id="locationMapWorkspace" tabindex="-1"
+         class="location-workspace"
+         hidden>
+
+        <section class="location-map-column">
+
+            <div id="locationSearchRow"
+                     class="location-search-row"
+                     hidden>
+
+                <input id="locationPlaceSearch"
+                       type="search"
+                       maxlength="160"
+                       aria-label="Search proposed location"
+                       placeholder="Search a place or address">
+
+                <button id="locationSearchAction"
+                        type="button">
+                    Search
+                </button>
+
+            </div>
+
+            <div id="locationSearchResults"
+                 class="location-search-results" hidden></div>
+
+            <div class="compact-location-map">
+
+    <div id="landlordLocationMap"
+         class="landlord-location-map"
+         aria-label="Property location map">
+    </div>
+
+    <div id="locationEditingActions"
+     class="map-location-controls"
+     hidden>
+
+    <button id="locationUseDevice"
+            type="button"
+            title="Detect current location"
+            aria-label="Detect current location"
+            aria-busy="false">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="7"/>
+            <circle cx="12" cy="12" r="2.5"/>
+            <path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>
+
+        </svg>
+    </button>
+
+</div>
+
+    <a class="compact-map-credit"
+       href="https://www.openstreetmap.org/copyright"
+       target="_blank"
+       rel="noopener noreferrer">
+        &copy; OpenStreetMap
+    </a>
+
+</div>
+
+            
+
+    <div class="location-map-legend">
+
+                <span class="location-legend-current">
+                    Current stored location
+                </span>
+
+                <span id="locationProposedLegend"
+                      class="location-legend-proposed"
+                      hidden>
+                    Proposed location
+                </span>
+
+            </div>
+
+            
+
+            <p id="locationEditingHint"
+               class="muted"
+               hidden>
+                Click the map or drag the amber pin.
+                Map-derived addresses may be approximate.
+            </p>
+
+        </section>
+
+        <div id="locationPickerContext"
+     class="location-current"
+     tabindex="-1"
+     hidden>
+
+    <strong id="locationCurrentBadge"></strong>
+
+    <p id="locationCurrentAddress"></p>
+
+    <p id="locationCurrentCoordinates"
+       class="muted"></p>
+
+    <p id="locationPickerRestriction"
+       class="muted"
+       role="status"></p>
+
+</div>
+
+<section id="locationProposedPreview"
+                 class="location-preview"
+                 hidden>
+
+            <h3>Proposed location</h3>
+
+            <p class="muted">
+                Detected from map
+            </p>
+
+            <div class="form-grid">
+
+                <label class="wide">
+                    Proposed address
+                    <input name="address"
+                           maxlength="300"
+                           readonly>
+                </label>
+
+                <label>
+                    City
+                    <input name="city"
+                           maxlength="100"
+                           readonly>
+                </label>
+
+                <label>
+                    State
+                    <input name="state"
+                           maxlength="100"
+                           readonly>
+                </label>
+
+                <label class="wide">
+                    Postal code
+                    <input name="postalCode"
+                           maxlength="12"
+                           readonly>
+                </label>
+
+                <label>
+                    Latitude
+                    <input name="latitude" readonly>
+                </label>
+
+                <label>
+                    Longitude
+                    <input name="longitude" readonly>
+                </label>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <div class="location-request-actions">
+
+        <button id="locationRetryMap"
+                type="button"
+                class="location-secondary"
+                hidden>
+            Retry loading map
+        </button>
+
+        <button id="openLocationPicker"
+                type="button"
+                class="location-secondary"
+                hidden>
+            Change location
+        </button>
+
+        
+
+    </div>
+
+    <label id="locationReasonSection"
+           class="location-reason"
+           hidden>
+        Reason for change
+
+        <textarea name="reason"
+                  minlength="5"
+                  maxlength="500"
+                  required></textarea>
+
+    </label>
+
+    <div id="locationSubmitActions" class="location-submit-actions" hidden>
+<button id="locationSubmit"
+            type="submit"
+            hidden
+            disabled>
+        Submit request
+    </button>
+<button id="locationCancelEdit"
+                type="button"
+                class="location-secondary"
+                hidden>
+            Cancel
+        </button>
+</div>
+
+</form>
+
+
+                <h3>Location history</h3>
+                <div id="locationHistory"></div>
+
+            </section>
+
+        </div>
+
+        <section class="panel property-history-panel" aria-labelledby="sessionHistoryTitle">
+            <h2 id="sessionHistoryTitle">Session activity history</h2>
+            <p id="historyUnavailable" class="muted" role="status">Loading properties…</p>
+            <div id="sessionHistory" class="property-history-list"></div>
+        </section>
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -48,3 +48,35 @@ application-secret.properties
 
 ### Logs ###
 *.log
+
+# OnlyRooms uploaded documents - never commit private documents
+onlyrooms-uploads/
+georent-uploads/
+
+# Local backup files
+*.backup
+*.bak
+
+# OnlyRooms local backups, uploads and private credentials
+/.onlyrooms-backups/
+/onlyrooms-patch-backups/
+/onlyrooms-patch-logs/
+/uploads/
+/georent-uploads/
+/backups/
+/backup/
+/dump/
+/backup*.zip
+/onlyrooms-*.zip
+*.bson
+*.dump
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+client_secret*.json
+service-account*.json
+service_account*.json
